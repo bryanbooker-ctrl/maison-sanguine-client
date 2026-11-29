@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     intl: INTL_COUNTRIES.map(c => ({ region: c.region, currency: c.currency, label: c.label && t(c.label, locale) })),
     t: {
       change: t('Change', locale), location2: tc('Change', 'Location /', locale), language2: tc('Location /', 'Language', locale),
-      location: tc('Location / Language', 'Location', locale), language: t('Language', locale), apply: t('Apply', locale), close: t('Close', locale),
+      location: tc('Location / Language', 'Location', locale), language: t('Language', locale), apply: tc('Language', 'Apply', locale), close: t('Close', locale),
       international: t('International', locale),
       help: t('Select a country or region to set your language and the currency of your reservations.', locale),
     },

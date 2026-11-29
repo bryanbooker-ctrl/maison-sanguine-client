@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local archives
 *.tgz
+
+_localisation-build/
+maison-sanguine-textes-toutes-langues.csv

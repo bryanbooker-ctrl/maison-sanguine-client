@@ -946,7 +946,8 @@
     "1hphr1s": "SONORA",
     "19hhrni": "TÉCNICA",
     "0xphin3": "ARQUITETURA",
-    "0pf6va0": "Sazonal"
+    "0pf6va0": "Sazonal",
+    "0vut8ud": "Aplicar"
   },
   "design": {
     "0u9z06r": "Design espacial",
@@ -1607,7 +1608,7 @@
     "18wuq59": "Alterar",
     "0pghiva": "Localização",
     "16us7mj": "Idioma",
-    "1k6e5zv": "Aplicar",
+    "1k6e5zv": "Candidatar-se",
     "1l0xxoj": "Fechar",
     "0f9zd0j": "Internacional",
     "1uz5u66": "Dubai",
@@ -2677,7 +2678,7 @@
     "1khq91a": "Acesso somente mediante candidatura. O pagamento é exigido após a confirmação da admissão.",
     "1crwaz7": "Solicitar admissão",
     "1p10hws": "A Spring Edition começa ao entardecer em Nova York e segue até o amanhecer. A noite circula entre lounges, terraços e pistas de dança, com um ritmo pensado para crescer aos poucos e manter o embalo até o fim.",
-    "1roweei": "Experiências",
+    "1roweei": "Haute Nuit",
     "1abrqaw": "Reproduzir vídeo",
     "0v45hmz": "O CENÁRIO",
     "10ajgur": "Aço, vidro e as luzes de Manhattan emolduram a noite. Texturas industriais brutas encontram suaves tons de primavera, para que cada espaço seja ao mesmo tempo urbano e acolhedor.",
@@ -3156,7 +3157,7 @@
     "0vpw0uq": "Publicado em 20/11/2026",
     "1sfc3s8": "Imprimir",
     "09zccf0": "Copiar link",
-    "1k6e5zv": "Aplicar",
+    "1k6e5zv": "Candidatar-se",
     "0wik9mm": "Descrição da empresa",
     "19tmjmy": "A Maison Sanguine é uma Maison parisiense independente, dedicada à concepção e produção de experiências de entretenimento excepcionais pelo mundo. Na confluência da criação artística, da cultura de clube internacional e da excelência em produção, a Maison desenvolve edições exclusivas em propriedades privadas excepcionais e destinos extraordinários.",
     "0mfpn7o": "No Maison Sanguine Studio, nossas equipes reúnem competências criativas, artísticas e técnicas para conceber produções singulares. Cada projeto é guiado por uma visão compartilhada, uma abordagem rigorosa da execução e uma atenção meticulosa aos detalhes.",
@@ -3781,7 +3782,8 @@
     "17raq3d": "Onde encontro as condições de venda?",
     "1top7xs": "Todas as condições de reserva, pagamento e cancelamento estão descritas em nossas",
     "0fa396i": "Condições de venda das masterclasses",
-    "0zrhtyq": "Reservar esta masterclass"
+    "0zrhtyq": "Reservar esta masterclass",
+    "1h7y3hn": "A criação de uma noite"
   },
   "studio-404": {
     "0z4jwvr": "Página não encontrada",
