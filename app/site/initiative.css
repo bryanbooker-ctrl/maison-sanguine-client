@@ -116,3 +116,7 @@ html:has(.ini-site) #ms-root .ms-navigation__toggle[aria-expanded="true"]::after
 }
 
 html[data-ms-site="initiative"] #ms-loader .ms-loader__logo{width:min(34vw,130px)}
+
+.ini-hero__title{overflow-wrap:anywhere}
+.ini-hero__links{flex-wrap:wrap}
+.ini-end__nav a{overflow-wrap:anywhere}

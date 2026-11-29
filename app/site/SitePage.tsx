@@ -25,7 +25,7 @@ export default async function SitePage({ html, scripts, h1 }: { html: string; sc
     <>
       {h1 && <h1 style={SR}>{t(h1, locale)}</h1>}
       <main className="ms-page" dangerouslySetInnerHTML={{ __html: eur(trHtml(html, locale), currency) }} />
-      <SiteScripts extra={scripts?.map(code => trJs(code, locale))} />
+      <SiteScripts extra={scripts?.map(code => trJs(code, locale))} labels={{ Pause: t('Pause', locale), Play: t('Play', locale), Video: t('Video', locale), 'Go to slide ': t('Go to slide', locale) + ' ' }} />
     </>
   )
 }

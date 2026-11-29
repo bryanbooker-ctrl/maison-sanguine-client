@@ -6,11 +6,12 @@ import { FIT_SCRIPT } from './fit'
 
 const OVERLAYS = '.ms-col-bk,.ms-col-fp,.ms-col-bar,.ms-col-cv,.ms-pop'
 
-export default function SiteScripts({ extra = [] }: { extra?: string[] }) {
+export default function SiteScripts({ extra = [], labels = {} }: { extra?: string[]; labels?: Record<string, string> }) {
   useEffect(() => {
     let nodes: HTMLScriptElement[] = []
     const run = () => {
-      nodes = [...SITE_SCRIPTS, ...extra, FIT_SCRIPT].map(code => {
+      const tr = (code: string) => Object.entries(labels).reduce((c, [from, to]) => c.split(`'${from}'`).join(`'${to.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`), code)
+      nodes = [...SITE_SCRIPTS.map(tr), ...extra, FIT_SCRIPT].map(code => {
         const s = document.createElement('script')
         s.text = code
         document.body.appendChild(s)
@@ -28,6 +29,6 @@ export default function SiteScripts({ extra = [] }: { extra?: string[] }) {
       document.documentElement.style.overflow = ''
       delete (window as unknown as { __msHouse?: string | null }).__msHouse
     }
-  }, [extra])
+  }, [extra, JSON.stringify(labels)])
   return null
 }

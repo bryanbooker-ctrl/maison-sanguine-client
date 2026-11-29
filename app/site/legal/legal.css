@@ -1,7 +1,7 @@
 html,body{background:#000}
 .ms-legal{--font:var(--ms-font,"Helvetica Neue","Inter Tight",Helvetica,Arial,sans-serif);display:block;margin:0;padding:calc(var(--ms-header-h,82px) + clamp(56px,7vw,100px)) 24px clamp(84px,10.5vw,150px);background:#000;color:#fff;font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ms-legal__in{max-width:64em}
-.ms-legal__title{margin:0;font-family:var(--font);font-weight:200;font-size:clamp(30px,9vw,42px);line-height:1.05;letter-spacing:-0.03em;text-transform:uppercase;color:#fff}
+.ms-legal__title{margin:0;font-family:var(--font);font-weight:200;font-size:clamp(26px,7.6vw,42px);overflow-wrap:break-word;hyphens:auto;line-height:1.05;letter-spacing:-0.03em;text-transform:uppercase;color:#fff}
 .ms-legal__sec{margin-top:48px}
 .ms-legal__title+.ms-legal__sec{margin-top:40px}
 .ms-legal__h{margin:0 0 24px;font-family:var(--font);font-weight:200;font-size:clamp(20px,6.75vw,30px);line-height:1.05;letter-spacing:-0.03em;text-transform:uppercase;color:#fff}
