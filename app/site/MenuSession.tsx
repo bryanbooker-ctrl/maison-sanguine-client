@@ -49,7 +49,7 @@ function resetTile(a: HTMLAnchorElement) {
   delete a.dataset.msLogout
 }
 
-const AV_CSS = '.ms-navigation__icon--account.has-av svg{display:none}.ms-nav-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--ms-icon) * .92);height:calc(var(--ms-icon) * .92);margin:calc(var(--ms-icon) * .04) 0;border-radius:50%;border:1px solid currentColor;background-size:cover;background-position:center;font-size:calc(var(--ms-icon) * .36);font-weight:400;letter-spacing:0;line-height:1;text-transform:uppercase;color:currentColor}'
+const AV_CSS = '.ms-navigation__icon--account.has-av svg{display:none}.ms-nav-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--ms-icon) * 1);height:calc(var(--ms-icon) * 1);margin:0;border-radius:50%;border:1px solid currentColor;background-size:cover;background-position:center;font-size:calc(var(--ms-icon) * .38);font-weight:400;letter-spacing:0;line-height:1;text-transform:uppercase;color:currentColor}'
 
 function setNavAvatar(on: boolean, photo?: string | null, initials?: string) {
   if (on && !document.getElementById('ms-nav-av-css')) {
