@@ -82,7 +82,6 @@ export default function DashboardPage() {
   const [flash, setFlash] = useState('')
   const [welcome, setWelcome] = useState<Confirmed | null>(null)
   const [loading, setLoading] = useState(true)
-  const [avatar, setAvatar] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('myms')
   const router = useRouter()
   const supabase = createClient()
@@ -92,8 +91,7 @@ export default function DashboardPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/auth/login'); return }
       const { data: p } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-      const { data: sp } = await supabase.from('social_profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
-      setAvatar((sp?.avatar_url as string | null) || null)
+      const { data: sp } = await supabase.from('social_profiles').select('first_name, last_name').eq('user_id', user.id).maybeSingle()
       const { data: r } = await supabase.from('reservations').select('*').eq('user_id', user.id).order('experience_date', { ascending: true })
       const { data: a } = await supabase.from('admissions').select('id, edition_slug, status').eq('user_id', user.id).eq('status', 'pending')
       let reqs: Request[] = []
@@ -104,7 +102,7 @@ export default function DashboardPage() {
           return { id: x.id, edition_slug: x.edition_slug, status: x.status, name: ed?.name || x.edition_slug, date: ed?.edition_date || null }
         })
       }
-      setProfile(p); setReservations(r || []); setRequests(reqs); setLoading(false)
+      setProfile({ first_name: p?.first_name || sp?.first_name || null, last_name: p?.last_name || sp?.last_name || null }); setReservations(r || []); setRequests(reqs); setLoading(false)
       const q = new URLSearchParams(window.location.search)
       const paidId = q.get('a')
       if (q.get('paid') === '1' && paidId) {
@@ -185,16 +183,7 @@ export default function DashboardPage() {
             </button>
           ))}
         </div>
-        <div className="ms-acc__side">
-          <span
-            className="ms-acc__av"
-            aria-hidden="true"
-            style={avatar ? { backgroundImage: `url("${avatar.replace(/"/g, '%22')}")` } : undefined}
-          >
-            {avatar ? '' : (((profile?.first_name || '').trim()[0] || '') + ((profile?.last_name || '').trim()[0] || '')).toUpperCase() || 'MS'}
-          </span>
-          <button type="button" className="ms-acc__out" onClick={logout}>Log out</button>
-        </div>
+        <button type="button" className="ms-acc__out" onClick={logout}>Log out</button>
       </nav>
 
       {tab === 'myms' && (

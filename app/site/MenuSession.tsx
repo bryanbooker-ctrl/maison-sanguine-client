@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 
 type MSWindow = Window & { MS?: { menu?: { sections?: { title: string }[] } } }
@@ -49,6 +50,36 @@ function resetTile(a: HTMLAnchorElement) {
   delete a.dataset.msLogout
 }
 
+const AV_CSS = 'html.ms-acct-only .ms-navigation__icon--cocktail,html.ms-acct-only .ms-navigation__icon--location{display:none!important}.ms-navigation__icon--account.has-av svg{display:none}.ms-nav-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--ms-icon) * 1);height:calc(var(--ms-icon) * 1);margin:0;border-radius:50%;border:1px solid currentColor;background-size:cover;background-position:center;font-size:calc(var(--ms-icon) * .38);font-weight:400;letter-spacing:0;line-height:1;text-transform:uppercase;color:currentColor}'
+
+function ensureCss() {
+  if (document.getElementById('ms-nav-av-css')) return
+  const st = document.createElement('style')
+  st.id = 'ms-nav-av-css'
+  st.textContent = AV_CSS
+  document.head.appendChild(st)
+}
+
+function setNavAvatar(on: boolean, photo?: string | null, initials?: string) {
+  ensureCss()
+  document.querySelectorAll('.ms-navigation__icon--account').forEach(a => {
+    let av = a.querySelector('.ms-nav-av') as HTMLElement | null
+    if (!on) {
+      av?.remove()
+      a.classList.remove('has-av')
+      return
+    }
+    if (!av) {
+      av = document.createElement('span')
+      av.className = 'ms-nav-av'
+      a.appendChild(av)
+    }
+    av.style.backgroundImage = photo ? `url("${photo.replace(/"/g, '%22')}")` : ''
+    av.textContent = photo ? '' : (initials || '')
+    a.classList.add('has-av')
+  })
+}
+
 function setTitle(text: string, base = DEFAULT_TITLE) {
   const sec = (window as MSWindow).MS?.menu?.sections
   if (sec && sec[0]) sec[0].title = text
@@ -61,6 +92,14 @@ function setTitle(text: string, base = DEFAULT_TITLE) {
 }
 
 export default function MenuSession({ dict }: { dict?: Record<string, string> }) {
+  const pathname = usePathname()
+
+  useEffect(() => {
+    ensureCss()
+    document.documentElement.classList.toggle('ms-acct-only', /^\/dashboard(\/|$)/.test(pathname || ''))
+    return () => document.documentElement.classList.remove('ms-acct-only')
+  }, [pathname])
+
   useEffect(() => {
     const tr = (k: string) => (dict && dict[k]) || k
     const supabase = createClient()
@@ -79,6 +118,18 @@ export default function MenuSession({ dict }: { dict?: Record<string, string> })
     const apply = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!alive) return
+      waitFor('.ms-navigation__icon--account', async () => {
+        if (!user) { setNavAvatar(false); return }
+        const [{ data: sp }, { data: pr }] = await Promise.all([
+          supabase.from('social_profiles').select('avatar_url, first_name, last_name').eq('user_id', user.id).maybeSingle(),
+          supabase.from('profiles').select('first_name, last_name').eq('id', user.id).maybeSingle(),
+        ])
+        if (!alive) return
+        const first = ((sp?.first_name || pr?.first_name || '') as string).trim()
+        const last = ((sp?.last_name || pr?.last_name || '') as string).trim()
+        const initials = ((first[0] || '') + (last[0] || '')).toUpperCase() || 'MS'
+        setNavAvatar(true, sp?.avatar_url as string | null, initials)
+      })
       waitFor('#ms-menu .ms-drawer__kicker', async () => {
         const next = findTile('Upcoming Night', tr('Upcoming Night'))
         const account = findTile('My MS', tr('My MS'))
