@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 
 type MSWindow = Window & { MS?: { menu?: { sections?: { title: string }[] } } }
@@ -50,7 +49,7 @@ function resetTile(a: HTMLAnchorElement) {
   delete a.dataset.msLogout
 }
 
-const AV_CSS = 'html.ms-acct-only .ms-navigation__icon--cocktail,html.ms-acct-only .ms-navigation__icon--location{display:none!important}.ms-navigation__icon--account.has-av svg{display:none}.ms-nav-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--ms-icon) * 1);height:calc(var(--ms-icon) * 1);margin:0;border-radius:50%;border:1px solid currentColor;background-size:cover;background-position:center;font-size:calc(var(--ms-icon) * .38);font-weight:400;letter-spacing:0;line-height:1;text-transform:uppercase;color:currentColor}'
+const AV_CSS = '.ms-navigation__icon--account.has-av svg{display:none}.ms-nav-av{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--ms-icon) * 1);height:calc(var(--ms-icon) * 1);margin:0;border-radius:50%;border:1px solid currentColor;background-size:cover;background-position:center;font-size:calc(var(--ms-icon) * .38);font-weight:400;letter-spacing:0;line-height:1;text-transform:uppercase;color:currentColor}'
 
 function ensureCss() {
   if (document.getElementById('ms-nav-av-css')) return
@@ -92,14 +91,6 @@ function setTitle(text: string, base = DEFAULT_TITLE) {
 }
 
 export default function MenuSession({ dict }: { dict?: Record<string, string> }) {
-  const pathname = usePathname()
-
-  useEffect(() => {
-    ensureCss()
-    document.documentElement.classList.toggle('ms-acct-only', /^\/dashboard(\/|$)/.test(pathname || ''))
-    return () => document.documentElement.classList.remove('ms-acct-only')
-  }, [pathname])
-
   useEffect(() => {
     const tr = (k: string) => (dict && dict[k]) || k
     const supabase = createClient()
