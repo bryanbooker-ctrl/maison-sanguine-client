@@ -79,3 +79,45 @@ export async function getIdentitySession(id: string) {
 export async function getCheckoutSession(id: string) {
   return stripeApi(`checkout/sessions/${id}`, 'GET') as Promise<{ id: string; payment_status: string; metadata?: Record<string, string> }>
 }
+
+export type SavedCard = { id: string; brand: string; last4: string; expMonth: number; expYear: number }
+
+type StripeCustomer = { id: string; metadata?: Record<string, string> }
+
+export async function findCustomer(userId: string, email: string) {
+  const list = await stripeApi(`customers?email=${encodeURIComponent(email)}&limit=20`, 'GET') as { data: StripeCustomer[] }
+  return list.data.find(c => c.metadata?.user_id === userId) || null
+}
+
+export async function getOrCreateCustomer(userId: string, email: string) {
+  const found = await findCustomer(userId, email)
+  if (found) return found.id
+  const created = await stripeApi('customers', 'POST', new URLSearchParams({ email, 'metadata[user_id]': userId })) as StripeCustomer
+  return created.id
+}
+
+export async function createSetupCheckout(p: { customer: string; successUrl: string; cancelUrl: string }) {
+  return stripeApi('checkout/sessions', 'POST', new URLSearchParams({
+    mode: 'setup',
+    customer: p.customer,
+    'payment_method_types[0]': 'card',
+    success_url: p.successUrl,
+    cancel_url: p.cancelUrl,
+  })) as Promise<{ id: string; url: string }>
+}
+
+export async function listCards(customer: string): Promise<SavedCard[]> {
+  const res = await stripeApi(`payment_methods?customer=${encodeURIComponent(customer)}&type=card&limit=20`, 'GET') as {
+    data: { id: string; card: { brand: string; last4: string; exp_month: number; exp_year: number } }[]
+  }
+  return res.data.map(m => ({ id: m.id, brand: m.card.brand, last4: m.card.last4, expMonth: m.card.exp_month, expYear: m.card.exp_year }))
+}
+
+export async function getPaymentMethodCustomer(id: string) {
+  const pm = await stripeApi(`payment_methods/${encodeURIComponent(id)}`, 'GET') as { customer?: string | null }
+  return pm.customer || null
+}
+
+export async function detachPaymentMethod(id: string) {
+  return stripeApi(`payment_methods/${encodeURIComponent(id)}/detach`, 'POST', new URLSearchParams())
+}

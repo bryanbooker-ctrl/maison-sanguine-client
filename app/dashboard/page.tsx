@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import YoureIn, { type Confirmed } from './YoureIn'
+import AccountTab from './AccountTab'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 
@@ -21,7 +22,7 @@ const IMG = {
   locations: '',
 }
 
-type Tab = 'myms' | 'experiences' | 'wishlist'
+type Tab = 'myms' | 'experiences' | 'wishlist' | 'account'
 
 type Profile = { first_name?: string | null; last_name?: string | null }
 type Reservation = { id: string; experience_name: string; experience_date: string | null; guests: number | null; status: string | null; admission_id?: string | null }
@@ -31,6 +32,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'myms', label: 'My MS' },
   { key: 'experiences', label: 'My Experiences' },
   { key: 'wishlist', label: 'My Wishlist' },
+  { key: 'account', label: 'My Account' },
 ]
 
 const SERVICES = [
@@ -120,7 +122,7 @@ export default function DashboardPage() {
       if (q.get('verify') === 'failed') setFlash('Your identity could not be confirmed for this invitation. Our Guest Relations team will contact you personally.')
       if (q.get('payment') === 'error') setFlash('The payment page could not be opened. Please try again or contact our Guest Relations team.')
       const t = q.get('tab')
-      if (t === 'experiences' || t === 'wishlist') setTab(t)
+      if (t === 'experiences' || t === 'wishlist' || t === 'account') setTab(t)
     }
     load()
   }, [])
@@ -271,6 +273,8 @@ export default function DashboardPage() {
           </section>
         </>
       )}
+
+      {tab === 'account' && <AccountTab />}
 
       {tab === 'wishlist' && (
         <>
