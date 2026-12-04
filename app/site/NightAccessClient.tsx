@@ -162,10 +162,10 @@ export default function NightAccessClient(p: Props) {
           <span>{p.labels.access}</span>
         </header>
         <div className="ms-na__scroll" data-lenis-prevent>
-          <h2 className="ms-na__title">
-            <span className="ms-na__ed">{p.edition}</span>
-            <span className="ms-na__it">{p.place}</span>
-          </h2>
+          <div className="ms-na__title" role="heading" aria-level={2}>
+            <div className="ms-na__ed">{p.edition}</div>
+            <div className="ms-na__it">{p.place}</div>
+          </div>
           <p className="ms-na__date">{p.date}</p>
           <h3 className="ms-na__sub">{p.labels.includes}</h3>
           {items.map((it, i) => {

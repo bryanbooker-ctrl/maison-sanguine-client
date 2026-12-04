@@ -11,7 +11,7 @@
 .ms-na__head span{font-size:16px;font-weight:400;line-height:1}
 .ms-na__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 24px 112px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .ms-na__title{margin:14px 0 0;font-size:clamp(17px,1.4vw,21px);font-weight:300;line-height:1.15;letter-spacing:-.005em;text-transform:uppercase}
-html body .ms-na__title span{display:block!important}
+.ms-na__title div{display:block;margin:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit}
 .ms-na__title .ms-na__it{font-style:italic}
 .ms-na__date{margin:8px 0 0;font-size:13px;font-weight:300;opacity:.7}
 .ms-na__sub{margin:28px 0 12px;font-size:13px;font-weight:500;opacity:.85}
