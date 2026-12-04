@@ -9,7 +9,7 @@ const BRANDS: Record<string, string> = {
   visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners Club', jcb: 'JCB', unionpay: 'UnionPay',
 }
 
-function resizeToJpeg(file: File, maxSide = 600): Promise<Blob> {
+function resizeToJpeg(file: File, maxSide = 1600): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -22,7 +22,7 @@ function resizeToJpeg(file: File, maxSide = 600): Promise<Blob> {
       if (!ctx) { URL.revokeObjectURL(url); reject(new Error('canvas')); return }
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
-      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.85)
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('blob'))), 'image/jpeg', 0.92)
     }
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')) }
     img.src = url
