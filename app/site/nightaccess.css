@@ -15,9 +15,11 @@
 .ms-na__title .ms-na__it{font-style:italic}
 .ms-na__date{margin:8px 0 0;font-size:13px;font-weight:300;opacity:.7}
 .ms-na__sub{margin:28px 0 12px;font-size:13px;font-weight:500;opacity:.85}
-.ms-na__item{margin-top:8px;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .4s cubic-bezier(.4,0,.2,1),color .4s cubic-bezier(.4,0,.2,1)}
+.ms-na__item{position:relative;isolation:isolate;margin-top:8px;border-radius:18px;background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14);transition:background .4s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.4,0,.2,1)}
+.ms-na__item::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 0 0,rgba(255,255,255,.2),rgba(255,255,255,0) 60%),linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));transition:opacity .4s cubic-bezier(.4,0,.2,1)}
 .ms-na__sub+.ms-na__item{margin-top:0}
-.ms-na__item.is-sel{background:#fcfafa;color:#000}
+.ms-na__item.is-sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.45)}
+.ms-na__item.is-sel::before{opacity:1}
 .ms-na__item:not(.is-sel):hover{background:rgba(255,255,255,.14)}
 .ms-na__ih{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:19px 20px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;line-height:1.25;text-align:left;cursor:pointer}
 .ms-na__ih svg{flex:none;width:15px;height:9px;transition:transform .45s cubic-bezier(.4,0,.2,1)}
@@ -70,8 +72,8 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__slide{position:relative;flex:none;width:86%;aspect-ratio:16/9;overflow:hidden;scroll-snap-align:start;background:var(--ms-ph,#15151a)}
   .ms-na__slide img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
   .ms-na__dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
-  .ms-na__dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2);transition:background .25s ease}
-  .ms-na__dots i.is-on{background:#000}
+  .ms-na__dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .25s ease}
+  .ms-na__dots i.is-on{background:#fff}
   .ms-na{font-family:var(--ms-font)}
   .ms-na__head{gap:14px;padding-left:24px;padding-right:24px}
   .ms-na__head img{height:26px}
