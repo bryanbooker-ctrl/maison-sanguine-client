@@ -138,7 +138,7 @@ export default function NightAccessClient(p: Props) {
   useEffect(() => {
     if (!visible || sel === 0) return
     if (!window.matchMedia('(max-width:767px)').matches) return
-    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 560)
+    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 940)
     return () => window.clearTimeout(t)
   }, [visible, sel])
 
@@ -173,7 +173,7 @@ export default function NightAccessClient(p: Props) {
             const on = sel === i
             const ls = (it.gallery.filter(x => ok[x]).length ? it.gallery.filter(x => ok[x]) : it.gallery.map(() => null)) as (string | null)[]
             return (
-              <div key={it.title} ref={on ? lead : undefined} className={'ms-na__it' + (on ? ' is-sel' : '')}>
+              <div key={it.title} ref={on ? lead : undefined} className={'ms-na__item' + (on ? ' is-sel' : '')}>
                 <button
                   type="button"
                   className="ms-na__ih"
