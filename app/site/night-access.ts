@@ -57,6 +57,8 @@ export const NIGHT_ACCESS_COPY = {
   access: 'Access',
   includes: 'This Night Includes',
   close: 'Close',
+  previous: 'Previous',
+  next: 'Next',
   intro:
     'Includes access to the entire event, a selection of champagnes, spirits and cocktails carefully curated by the House, as well as a personalised welcome shaped by the preferences provided in advance.',
   membershipTitle: 'My MS Membership',
@@ -65,3 +67,5 @@ export const NIGHT_ACCESS_COPY = {
   membershipText:
     "My MS gives you access to the entire Maison Sanguine universe, where hospitality, entertainment and community meet. Discover new experiences, meet the members of the community and access all the House's services, wherever you are in the world.",
 }
+
+export const NIGHT_ACCESS_GALLERY = [1, 2, 3, 4].map(n => `/night-covers/my-ms-${n}.jpg`)

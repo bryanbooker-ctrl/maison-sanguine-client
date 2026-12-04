@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-type Row = { title: string; text: string[] }
+type Row = { title: string; text: string[]; gallery: string[] }
 
 type Props = {
   title: string
@@ -14,22 +14,34 @@ type Props = {
   rows: Row[]
   cover: string
   href: string
-  labels: { request: string; access: string; includes: string; close: string }
+  labels: { request: string; access: string; includes: string; close: string; previous: string; next: string }
 }
 
 export default function NightAccessClient(p: Props) {
   const [visible, setVisible] = useState(false)
   const [shown, setShown] = useState(false)
-  const [open, setOpen] = useState<number | null>(null)
+  const [sel, setSel] = useState(0)
+  const [gi, setGi] = useState(0)
   const [img, setImg] = useState(true)
+  const [ok, setOk] = useState<Record<string, boolean>>({})
   const root = useRef<HTMLDivElement>(null)
   const from = useRef<HTMLElement | null>(null)
   const timer = useRef(0)
+  const rows = useRef(p.rows)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
-    setOpen(null)
+    setSel(0)
+    setGi(0)
     setImg(true)
+    rows.current.forEach(r =>
+      r.gallery.forEach(src => {
+        const im = new window.Image()
+        im.onload = () => setOk(o => ({ ...o, [src]: true }))
+        im.onerror = () => setOk(o => ({ ...o, [src]: false }))
+        im.src = src
+      }),
+    )
     setVisible(true)
     requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
   }, [])
@@ -92,6 +104,13 @@ export default function NightAccessClient(p: Props) {
 
   if (!visible) return null
 
+  const items = [{ title: p.title, text: [p.intro], gallery: [] as string[] }, ...p.rows]
+  const cur = items[sel]
+  const real = cur.gallery.filter(s => ok[s])
+  const list: (string | null)[] = real.length ? real : cur.gallery.map(() => null)
+  const g = Math.min(gi, Math.max(list.length - 1, 0))
+  const step = (d: number) => setGi((g + d + list.length) % list.length)
+
   return createPortal(
     <div ref={root} tabIndex={-1} className={'ms-na' + (shown ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label={p.title}>
       <div className="ms-na__bg" onClick={hide} />
@@ -109,27 +128,31 @@ export default function NightAccessClient(p: Props) {
           </h2>
           <p className="ms-na__date">{p.date}</p>
           <h3 className="ms-na__sub">{p.labels.includes}</h3>
-          <div className="ms-na__lead">
-            <h4>{p.title}</h4>
-            <p>{p.intro}</p>
-          </div>
-          {p.rows.map((r, i) => (
-            <div key={r.title} className={'ms-na__row' + (open === i ? ' is-open' : '')}>
-              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
-                <span>{r.title}</span>
+          {items.map((it, i) =>
+            sel === i ? (
+              <div key={it.title} className="ms-na__lead ms-na__fade" aria-current="true">
+                <h4>{it.title}</h4>
+                {it.text.map(line => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            ) : (
+              <button
+                key={it.title}
+                type="button"
+                className="ms-na__row"
+                onClick={() => {
+                  setSel(i)
+                  setGi(0)
+                }}
+              >
+                <span>{it.title}</span>
                 <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M2 2l8 8 8-8" />
                 </svg>
               </button>
-              <div className="ms-na__more">
-                <div>
-                  {r.text.map(line => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+            ),
+          )}
         </div>
         <div className="ms-na__foot">
           <a className="ms-na__cta" href={p.href}>
@@ -138,22 +161,61 @@ export default function NightAccessClient(p: Props) {
         </div>
       </section>
       <div className="ms-na__stage" onClick={hide}>
-        <div className={'ms-na__cover' + (img ? ' has-img' : '')} onClick={e => e.stopPropagation()}>
-          {img ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="ms-na__cimg" src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
-          ) : (
-            <>
-              <span className="ms-na__ctop">{p.edition}</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="ms-na__clogo" src="/brand/ms-27.png" alt="" draggable={false} />
-              <span className="ms-na__cbot">
-                <em>{p.place}</em>
-                <small>{p.date}</small>
-              </span>
-            </>
-          )}
-        </div>
+        {sel === 0 ? (
+          <div key="cover" className={'ms-na__cover ms-na__fade' + (img ? ' has-img' : '')} onClick={e => e.stopPropagation()}>
+            {img ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="ms-na__cimg" src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
+            ) : (
+              <>
+                <span className="ms-na__ctop">{p.edition}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="ms-na__clogo" src="/brand/ms-27.png" alt="" draggable={false} />
+                <span className="ms-na__cbot">
+                  <em>{p.place}</em>
+                  <small>{p.date}</small>
+                </span>
+              </>
+            )}
+          </div>
+        ) : (
+          <div key={'g' + sel} className="ms-na__gal ms-na__fade" onClick={e => e.stopPropagation()}>
+            <h2 className="ms-na__gt">{cur.title}</h2>
+            <div className="ms-na__gm">
+              {list[g] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={list[g] as string} alt={cur.title} draggable={false} />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="ms-na__gmlogo" src="/brand/ms-27.png" alt="" draggable={false} />
+              )}
+            </div>
+            {list.length > 1 && (
+              <div className="ms-na__gr">
+                <button type="button" className="ms-na__ga" aria-label={p.labels.previous} onClick={() => step(-1)}>
+                  <svg viewBox="0 0 10 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M8 2L2 8l6 6" />
+                  </svg>
+                </button>
+                <div className="ms-na__ths">
+                  {list.map((s, i) => (
+                    <button key={i} type="button" className={'ms-na__th' + (i === g ? ' is-on' : '')} aria-label={cur.title + ' ' + (i + 1)} onClick={() => setGi(i)}>
+                      {s && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={s} alt="" draggable={false} />
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="ms-na__ga" aria-label={p.labels.next} onClick={() => step(1)}>
+                  <svg viewBox="0 0 10 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 2l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <button type="button" className="ms-na__x" aria-label={p.labels.close} onClick={hide}>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

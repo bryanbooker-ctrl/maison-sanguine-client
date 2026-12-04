@@ -1,13 +1,19 @@
 import { getLocale, localizeHref, t } from '@/lib/i18n'
 import NightAccessClient from './NightAccessClient'
-import { NIGHT_ACCESS, NIGHT_ACCESS_COPY as C, type NightKey } from './night-access'
+import { NIGHT_ACCESS, NIGHT_ACCESS_COPY as C, NIGHT_ACCESS_GALLERY, type NightKey } from './night-access'
 import './nightaccess.css'
 
 export default async function NightAccess({ night }: { night: NightKey }) {
   const locale = await getLocale()
   const n = NIGHT_ACCESS[night]
   const tr = (s: string) => t(s, locale)
-  const rows = [{ title: tr(C.membershipTitle), text: [...(n.founder ? [tr(C.founderText)] : []), tr(C.membershipText)] }]
+  const rows = [
+    {
+      title: tr(C.membershipTitle),
+      text: [...(n.founder ? [tr(C.founderText)] : []), tr(C.membershipText)],
+      gallery: NIGHT_ACCESS_GALLERY,
+    },
+  ]
   return (
     <NightAccessClient
       title={tr(n.title)}
@@ -18,7 +24,14 @@ export default async function NightAccess({ night }: { night: NightKey }) {
       rows={rows}
       cover={`/night-covers/${night}.jpg`}
       href={localizeHref(`/request?edition=${n.slug}`, locale)}
-      labels={{ request: tr(C.request), access: tr(C.access), includes: tr(C.includes), close: tr(C.close) }}
+      labels={{
+        request: tr(C.request),
+        access: tr(C.access),
+        includes: tr(C.includes),
+        close: tr(C.close),
+        previous: tr(C.previous),
+        next: tr(C.next),
+      }}
     />
   )
 }
