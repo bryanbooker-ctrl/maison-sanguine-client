@@ -8,7 +8,7 @@
 .ms-na__head{display:flex;flex:none;align-items:center;gap:14px;padding:22px 24px 12px}
 .ms-na__head img{display:block;width:auto;height:26px}
 .ms-na__head i{width:1px;height:22px;background:rgba(255,255,255,.4)}
-.ms-na__head span{font-size:16px;font-weight:400;line-height:1;background:linear-gradient(175deg,#fff 0%,#dff1ff 38%,#9fcdf2 62%,#f4fbff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 6px rgba(150,205,255,.38))}
+.ms-na__head span{font-size:16px;font-weight:400;line-height:1}
 .ms-na__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 24px 112px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .ms-na__title{margin:14px 0 0;font-size:clamp(17px,1.4vw,21px);font-weight:300;line-height:1.15;letter-spacing:-.005em;text-transform:uppercase}
 .ms-na__title div{display:block;margin:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit}
