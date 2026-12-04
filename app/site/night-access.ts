@@ -54,6 +54,7 @@ export const NIGHT_ACCESS: Record<NightKey, NightAccessData> = {
 
 export const NIGHT_ACCESS_COPY = {
   request: 'Request Access',
+  access: 'Access',
   includes: 'This Night Includes',
   close: 'Close',
   intro:

@@ -18,7 +18,7 @@ export default async function NightAccess({ night }: { night: NightKey }) {
       rows={rows}
       cover={`/night-covers/${night}.jpg`}
       href={localizeHref(`/request?edition=${n.slug}`, locale)}
-      labels={{ request: tr(C.request), includes: tr(C.includes), close: tr(C.close) }}
+      labels={{ request: tr(C.request), access: tr(C.access), includes: tr(C.includes), close: tr(C.close) }}
     />
   )
 }

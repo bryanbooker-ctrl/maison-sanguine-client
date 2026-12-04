@@ -55,3 +55,4 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
 @media (prefers-reduced-motion:reduce){
   .ms-na__bg,.ms-na__panel,.ms-na__stage,.ms-na__x,.ms-na__row svg,.ms-na__more{transition:none!important}
 }
+html body a.ms-rh__btn:focus,html body a.ms-rh__btn:focus-visible{outline:none!important;box-shadow:none!important}

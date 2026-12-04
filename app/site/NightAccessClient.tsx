@@ -14,7 +14,7 @@ type Props = {
   rows: Row[]
   cover: string
   href: string
-  labels: { request: string; includes: string; close: string }
+  labels: { request: string; access: string; includes: string; close: string }
 }
 
 export default function NightAccessClient(p: Props) {
@@ -100,7 +100,7 @@ export default function NightAccessClient(p: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/ms-27.png" alt="Maison Sanguine" draggable={false} />
           <i aria-hidden="true" />
-          <span>{p.labels.request}</span>
+          <span>{p.labels.access}</span>
         </header>
         <div className="ms-na__scroll" data-lenis-prevent>
           <h2 className="ms-na__title">
