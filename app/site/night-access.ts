@@ -1,0 +1,65 @@
+export type NightKey = 'aspen' | 'newyork' | 'tropez' | 'paris' | 'stbarth'
+
+export type NightAccessData = {
+  slug: string
+  title: string
+  edition: string
+  place: string
+  date: string
+  founder: boolean
+}
+
+export const NIGHT_ACCESS: Record<NightKey, NightAccessData> = {
+  aspen: {
+    slug: 'aspen-winter-edition',
+    title: 'The Winter Edition, Aspen',
+    edition: 'Winter Edition',
+    place: 'Aspen, Colorado',
+    date: 'Saturday, February 20, 2027',
+    founder: true,
+  },
+  newyork: {
+    slug: 'new-york-spring-edition',
+    title: 'The Spring Edition, New York',
+    edition: 'Spring Edition',
+    place: 'New York, New York',
+    date: 'Monday, May 3, 2027',
+    founder: false,
+  },
+  tropez: {
+    slug: 'rite-of-summer-saint-tropez',
+    title: 'Rite of Summer, Saint-Tropez',
+    edition: 'Rite of Summer',
+    place: 'Saint-Tropez, France',
+    date: 'Saturday, July 24, 2027',
+    founder: false,
+  },
+  paris: {
+    slug: 'paris-fall-edition',
+    title: 'The Fall Edition, Paris',
+    edition: 'Fall Edition',
+    place: 'Paris, France',
+    date: 'Saturday, October 2, 2027',
+    founder: false,
+  },
+  stbarth: {
+    slug: 'msnye-2027-rio-de-janeiro',
+    title: "New Year's Eve, Saint-Barth",
+    edition: "New Year's Eve",
+    place: 'Saint-Barthelemy, FWI',
+    date: 'Friday, December 31, 2027',
+    founder: false,
+  },
+}
+
+export const NIGHT_ACCESS_COPY = {
+  request: 'Request Access',
+  includes: 'This Night Includes',
+  close: 'Close',
+  intro:
+    'Includes access to the entire event, a selection of champagnes, spirits and cocktails carefully curated by the House, as well as a personalised welcome shaped by the preferences provided in advance.',
+  founderTitle: 'Founding Membership',
+  founderText: 'As a Founding Member, you receive priority access to every other night of the Season.',
+  communityTitle: 'Community Access',
+  communityText: 'Access to the My MS community throughout the Season.',
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { localizeMetadata } from '@/lib/i18n'
 import SitePage from '../../../site/SitePage'
+import NightAccess from '../../../site/NightAccess'
 import { ASPEN_EVENT_HTML } from '../../../site/aspen-event'
 import { NIGHT_HERO_APP, NIGHT_HERO_HTML } from '../../../site/night-hero'
 
@@ -12,5 +13,10 @@ const META: Metadata = {
 export const generateMetadata = () => localizeMetadata(META)
 
 export default function Page() {
-  return <SitePage h1="The Winter Edition, Aspen" html={NIGHT_HERO_HTML + ASPEN_EVENT_HTML} scripts={[NIGHT_HERO_APP]} />
+  return (
+    <>
+      <SitePage h1="The Winter Edition, Aspen" html={NIGHT_HERO_HTML + ASPEN_EVENT_HTML} scripts={[NIGHT_HERO_APP]} />
+      <NightAccess night="aspen" />
+    </>
+  )
 }
