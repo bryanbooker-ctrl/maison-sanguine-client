@@ -5,6 +5,38 @@ import { createPortal } from 'react-dom'
 
 type Row = { title: string; text: string[]; gallery: string[] }
 
+function Strip({ list, label }: { list: (string | null)[]; label: string }) {
+  const [n, setN] = useState(0)
+  return (
+    <div className="ms-na__m">
+      <div
+        className="ms-na__strip"
+        onScroll={e => {
+          const el = e.currentTarget
+          const k = el.children[0] ? (el.children[0] as HTMLElement).offsetWidth + 12 : 1
+          setN(Math.max(0, Math.min(list.length - 1, Math.round(el.scrollLeft / k))))
+        }}
+      >
+        {list.map((src, i) => (
+          <div key={i} className="ms-na__slide">
+            {src && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt={label + ' ' + (i + 1)} draggable={false} />
+            )}
+          </div>
+        ))}
+      </div>
+      {list.length > 1 && (
+        <div className="ms-na__dots" aria-hidden="true">
+          {list.map((_, i) => (
+            <i key={i} className={i === n ? 'is-on' : ''} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 type Props = {
   title: string
   edition: string
@@ -28,6 +60,7 @@ export default function NightAccessClient(p: Props) {
   const from = useRef<HTMLElement | null>(null)
   const timer = useRef(0)
   const rows = useRef(p.rows)
+  const lead = useRef<HTMLDivElement>(null)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
@@ -102,6 +135,13 @@ export default function NightAccessClient(p: Props) {
     }
   }, [visible, hide])
 
+  useEffect(() => {
+    if (!visible || sel === 0) return
+    if (!window.matchMedia('(max-width:767px)').matches) return
+    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60)
+    return () => window.clearTimeout(t)
+  }, [visible, sel])
+
   if (!visible) return null
 
   const items = [{ title: p.title, text: [p.intro], gallery: [] as string[] }, ...p.rows]
@@ -114,7 +154,7 @@ export default function NightAccessClient(p: Props) {
   return createPortal(
     <div ref={root} tabIndex={-1} className={'ms-na' + (shown ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label={p.title}>
       <div className="ms-na__bg" onClick={hide} />
-      <section className="ms-na__panel">
+      <section className="ms-na__panel" data-lenis-prevent>
         <header className="ms-na__head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/ms-27.png" alt="Maison Sanguine" draggable={false} />
@@ -130,11 +170,26 @@ export default function NightAccessClient(p: Props) {
           <h3 className="ms-na__sub">{p.labels.includes}</h3>
           {items.map((it, i) =>
             sel === i ? (
-              <div key={it.title} className="ms-na__lead ms-na__fade" aria-current="true">
+              <div key={it.title} ref={lead} className="ms-na__lead ms-na__fade" aria-current="true">
                 <h4>{it.title}</h4>
+                <svg className="ms-na__chev" viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 10l8-8 8 8" />
+                </svg>
                 {it.text.map(line => (
                   <p key={line}>{line}</p>
                 ))}
+                {i === 0 ? (
+                  <div className="ms-na__m">
+                    <div className="ms-na__mc">
+                      {img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <Strip key={'s' + i} list={list} label={it.title} />
+                )}
               </div>
             ) : (
               <button
