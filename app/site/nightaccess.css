@@ -71,20 +71,25 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
   .ms-na__dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2);transition:background .25s ease}
   .ms-na__dots i.is-on{background:#000}
-  .ms-na__head{gap:16px}
-  .ms-na__head img{height:32px}
-  .ms-na__head span{font-size:20px}
-  .ms-na__title{margin-top:22px;font-size:26px;line-height:1.12}
-  .ms-na__date{margin-top:10px;font-size:16px}
-  .ms-na__sub{margin:34px 0 16px;font-size:20px}
-  .ms-na__lead{padding:22px 24px 24px;border-radius:22px}
-  .ms-na__lead h4{margin-bottom:12px;font-size:21px}
-  .ms-na__lead p{font-size:17px;line-height:1.35}
-  .ms-na__chev{top:30px;right:24px;width:18px;height:11px}
-  .ms-na__row{margin-top:10px;padding:26px 24px;border-radius:22px;font-size:21px}
-  .ms-na__row svg{width:18px;height:11px}
-  .ms-na__dots{margin-top:18px}
-  html body a.ms-na__cta{height:60px;font-size:19px}
+  .ms-na{font-family:var(--ms-font)}
+  .ms-na__head{gap:14px;padding-left:24px;padding-right:24px}
+  .ms-na__head img{height:26px}
+  .ms-na__head span{font-size:15px;font-weight:500}
+  .ms-na__scroll{padding-left:24px;padding-right:24px}
+  .ms-na__title{margin-top:28px;font-size:var(--ms-h2);font-weight:200;line-height:1.05;letter-spacing:-.03em}
+  .ms-na__date{margin-top:12px;font-size:15px;font-weight:300;line-height:1.4}
+  .ms-na__sub{margin:36px 0 14px;font-size:15px;font-weight:500;line-height:1.4}
+  .ms-na__lead{padding:20px 22px 22px;border-radius:18px}
+  .ms-na__lead h4{margin-bottom:10px;font-size:15px;font-weight:500;line-height:1.4}
+  .ms-na__lead p{font-size:15px;font-weight:300;line-height:1.4}
+  .ms-na__chev{top:25px;right:22px;width:14px;height:8px}
+  .ms-na__row{margin-top:8px;padding:20px 22px;border-radius:18px;font-size:15px;font-weight:500;line-height:1.4}
+  .ms-na__row svg{width:14px;height:8px}
+  .ms-na__strip{margin:0 -22px;padding:0 22px;scroll-padding:0 22px}
+  .ms-na__dots{margin-top:16px}
+  .ms-na__foot{padding-left:24px;padding-right:24px}
+  html body a.ms-na__cta{height:56px;font-size:14px;font-weight:500}
+  .ms-na__x{width:44px;height:44px;right:20px}
 }
 
 @media (prefers-reduced-motion:reduce){
