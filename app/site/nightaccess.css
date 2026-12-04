@@ -16,15 +16,19 @@ html body .ms-na__title span{display:block!important}
 .ms-na__title .ms-na__it{font-style:italic}
 .ms-na__date{margin:8px 0 0;font-size:13px;font-weight:300;opacity:.7}
 .ms-na__sub{margin:28px 0 12px;font-size:13px;font-weight:500;opacity:.85}
-.ms-na__lead{margin-top:8px;padding:18px 20px;border-radius:18px;background:#fcfafa;color:#000}
-.ms-na__sub+.ms-na__lead{margin-top:0}
-.ms-na__lead h4{margin:0 0 8px;font-size:15px;font-weight:500;line-height:1.25}
-.ms-na__lead p{margin:0;font-size:12.5px;font-weight:400;line-height:1.4}
-.ms-na__lead p+p{margin-top:8px}
-.ms-na__row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:8px;padding:19px 20px;border:0;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;font-weight:500;line-height:1.2;text-align:left;cursor:pointer;transition:background .25s ease}
-.ms-na__sub+.ms-na__row{margin-top:0}
-.ms-na__row:hover{background:rgba(255,255,255,.14)}
-.ms-na__row svg{flex:none;width:15px;height:9px}
+.ms-na__it{margin-top:8px;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .5s cubic-bezier(.16,1,.3,1),color .5s cubic-bezier(.16,1,.3,1)}
+.ms-na__sub+.ms-na__it{margin-top:0}
+.ms-na__it.is-sel{background:#fcfafa;color:#000}
+.ms-na__it:not(.is-sel):hover{background:rgba(255,255,255,.14)}
+.ms-na__ih{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:19px 20px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;line-height:1.25;text-align:left;cursor:pointer}
+.ms-na__ih svg{flex:none;width:15px;height:9px;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.ms-na__it.is-sel .ms-na__ih svg{transform:rotate(180deg)}
+.ms-na__bd{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1),visibility 0s linear .6s}
+.ms-na__it.is-sel .ms-na__bd{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1),visibility 0s}
+.ms-na__bi{min-height:0;overflow:hidden;padding:0 20px;opacity:0;transition:opacity .3s ease}
+.ms-na__it.is-sel .ms-na__bi{padding-bottom:18px;opacity:1;transition:opacity .5s ease .15s}
+.ms-na__bi p{margin:0;font-size:12.5px;font-weight:400;line-height:1.4}
+.ms-na__bi p+p{margin-top:8px}
 .ms-na__foot{position:absolute;left:0;right:0;bottom:0;padding:40px 24px 24px;background:linear-gradient(to top,rgba(22,22,27,.97) 45%,rgba(22,22,27,0));pointer-events:none}
 html body a.ms-na__cta{display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;background:#fff;color:#000!important;font-family:inherit;font-size:14px;font-weight:500;text-decoration:none!important;pointer-events:auto;transition:filter .25s ease}
 html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightness(.9)}
@@ -50,7 +54,7 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
 .ms-na__th{position:relative;width:clamp(90px,8.4vw,130px);aspect-ratio:16/9;padding:0;overflow:hidden;border:0;background:var(--ms-ph,#15151a);cursor:pointer;opacity:.7;transition:opacity .25s ease}
 .ms-na__th.is-on{opacity:1;box-shadow:0 0 0 2px #fff}
 .ms-na__th img{display:block;width:100%;height:100%;object-fit:cover}
-.ms-na__m,.ms-na__chev{display:none}
+.ms-na__m{display:none}
 @media (max-width:767px){
   .ms-na__panel{inset:0;width:auto;display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border:0;border-radius:0;background:#15151a;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none!important;-webkit-overflow-scrolling:touch}
   .ms-na__head{padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 12px}
@@ -58,9 +62,7 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__foot{position:fixed;padding:48px 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(to top,rgba(21,21,26,.98) 40%,rgba(21,21,26,0))}
   .ms-na__stage{display:none}
   .ms-na__x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:16px;width:48px;height:48px}
-  .ms-na__lead{position:relative;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
-  .ms-na__lead h4{padding-right:34px}
-  .ms-na__chev{display:block;position:absolute}
+  .ms-na__it{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
   .ms-na__m{display:block;margin-top:16px}
   .ms-na__mc{position:relative;height:min(46vh,380px);aspect-ratio:3/4;max-width:100%;margin:0 auto;overflow:hidden;background:var(--ms-ph,#15151a)}
   .ms-na__mc img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
@@ -79,12 +81,11 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__title{margin-top:28px;font-size:var(--ms-h2);font-weight:200;line-height:1.05;letter-spacing:-.03em}
   .ms-na__date{margin-top:12px;font-size:15px;font-weight:300;line-height:1.4}
   .ms-na__sub{margin:36px 0 14px;font-size:15px;font-weight:500;line-height:1.4}
-  .ms-na__lead{padding:20px 22px 22px;border-radius:18px}
-  .ms-na__lead h4{margin-bottom:10px;font-size:15px;font-weight:500;line-height:1.4}
-  .ms-na__lead p{font-size:15px;font-weight:300;line-height:1.4}
-  .ms-na__chev{top:25px;right:22px;width:14px;height:8px}
-  .ms-na__row{margin-top:8px;padding:20px 22px;border-radius:18px;font-size:15px;font-weight:500;line-height:1.4}
-  .ms-na__row svg{width:14px;height:8px}
+  .ms-na__ih{padding:20px 22px;font-size:15px;line-height:1.4}
+  .ms-na__ih svg{width:14px;height:8px}
+  .ms-na__bi{padding:0 22px}
+  .ms-na__it.is-sel .ms-na__bi{padding-bottom:22px}
+  .ms-na__bi p{font-size:15px;font-weight:300;line-height:1.4}
   .ms-na__strip{margin:0 -22px;padding:0 22px;scroll-padding:0 22px}
   .ms-na__dots{margin-top:16px}
   .ms-na__foot{padding-left:24px;padding-right:24px}
@@ -93,7 +94,7 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
 }
 
 @media (prefers-reduced-motion:reduce){
-  .ms-na__bg,.ms-na__panel,.ms-na__stage,.ms-na__x,.ms-na__row,.ms-na__ga,.ms-na__th{transition:none!important}
+  .ms-na__bg,.ms-na__panel,.ms-na__stage,.ms-na__x,.ms-na__it,.ms-na__ih svg,.ms-na__bd,.ms-na__bi,.ms-na__ga,.ms-na__th{transition:none!important}
   .ms-na__fade{animation:none!important}
 }
 html body a.ms-rh__btn:focus,html body a.ms-rh__btn:focus-visible{outline:none!important;box-shadow:none!important}

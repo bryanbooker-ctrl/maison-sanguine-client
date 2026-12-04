@@ -138,7 +138,7 @@ export default function NightAccessClient(p: Props) {
   useEffect(() => {
     if (!visible || sel === 0) return
     if (!window.matchMedia('(max-width:767px)').matches) return
-    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60)
+    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 560)
     return () => window.clearTimeout(t)
   }, [visible, sel])
 
@@ -169,46 +169,47 @@ export default function NightAccessClient(p: Props) {
           </h2>
           <p className="ms-na__date">{p.date}</p>
           <h3 className="ms-na__sub">{p.labels.includes}</h3>
-          {items.map((it, i) =>
-            sel === i ? (
-              <div key={it.title} ref={lead} className="ms-na__lead ms-na__fade" aria-current="true">
-                <h4>{it.title}</h4>
-                <svg className="ms-na__chev" viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2 10l8-8 8 8" />
-                </svg>
-                {it.text.map(line => (
-                  <p key={line}>{line}</p>
-                ))}
-                {i === 0 ? (
-                  <div className="ms-na__m">
-                    <div className="ms-na__mc">
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
-                      ) : null}
-                    </div>
+          {items.map((it, i) => {
+            const on = sel === i
+            const ls = (it.gallery.filter(x => ok[x]).length ? it.gallery.filter(x => ok[x]) : it.gallery.map(() => null)) as (string | null)[]
+            return (
+              <div key={it.title} ref={on ? lead : undefined} className={'ms-na__it' + (on ? ' is-sel' : '')}>
+                <button
+                  type="button"
+                  className="ms-na__ih"
+                  aria-expanded={on}
+                  onClick={() => {
+                    setSel(i)
+                    setGi(0)
+                  }}
+                >
+                  <span>{it.title}</span>
+                  <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 2l8 8 8-8" />
+                  </svg>
+                </button>
+                <div className="ms-na__bd">
+                  <div className="ms-na__bi">
+                    {it.text.map(line => (
+                      <p key={line}>{line}</p>
+                    ))}
+                    {i === 0 ? (
+                      <div className="ms-na__m">
+                        <div className="ms-na__mc">
+                          {img ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : (
+                      <Strip list={ls} label={it.title} />
+                    )}
                   </div>
-                ) : (
-                  <Strip key={'s' + i} list={list} label={it.title} />
-                )}
+                </div>
               </div>
-            ) : (
-              <button
-                key={it.title}
-                type="button"
-                className="ms-na__row"
-                onClick={() => {
-                  setSel(i)
-                  setGi(0)
-                }}
-              >
-                <span>{it.title}</span>
-                <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2 2l8 8 8-8" />
-                </svg>
-              </button>
-            ),
-          )}
+            )
+          })}
         </div>
         <div className="ms-na__foot">
           <a className="ms-na__cta" href={p.href}>
