@@ -61,6 +61,7 @@ export default function NightAccessClient(p: Props) {
   const timer = useRef(0)
   const rows = useRef(p.rows)
   const lead = useRef<HTMLDivElement>(null)
+  const user = useRef(false)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
@@ -136,10 +137,29 @@ export default function NightAccessClient(p: Props) {
   }, [visible, hide])
 
   useEffect(() => {
-    if (!visible || sel === 0) return
+    if (!visible || !user.current) return
+    user.current = false
     if (!window.matchMedia('(max-width:767px)').matches) return
-    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 560)
-    return () => window.clearTimeout(t)
+    const panel = root.current?.querySelector<HTMLElement>('.ms-na__panel')
+    if (!panel) return
+    const t0 = performance.now()
+    let raf = 0
+    const stop = () => cancelAnimationFrame(raf)
+    const tick = () => {
+      const el = lead.current
+      if (!el) return
+      const d = el.getBoundingClientRect().top - 84
+      if (Math.abs(d) > 4) panel.scrollTop += d * 0.085
+      if (performance.now() - t0 < 1100) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    panel.addEventListener('touchstart', stop, { once: true })
+    panel.addEventListener('wheel', stop, { once: true })
+    return () => {
+      stop()
+      panel.removeEventListener('touchstart', stop)
+      panel.removeEventListener('wheel', stop)
+    }
   }, [visible, sel])
 
   if (!visible) return null
@@ -178,6 +198,7 @@ export default function NightAccessClient(p: Props) {
                   className="ms-na__ih"
                   aria-expanded={on}
                   onClick={() => {
+                    user.current = true
                     setSel(i)
                     setGi(0)
                   }}
