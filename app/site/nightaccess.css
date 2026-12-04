@@ -11,7 +11,8 @@
 .ms-na__head span{font-size:16px;font-weight:400;line-height:1}
 .ms-na__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 24px 112px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .ms-na__title{margin:14px 0 0;font-size:clamp(17px,1.4vw,21px);font-weight:300;line-height:1.15;letter-spacing:-.005em;text-transform:uppercase}
-.ms-na__title span{display:block}
+.ms-na__title br{display:block;content:''}
+html body .ms-na__title span{display:block!important}
 .ms-na__title .ms-na__it{font-style:italic}
 .ms-na__date{margin:8px 0 0;font-size:13px;font-weight:300;opacity:.7}
 .ms-na__sub{margin:28px 0 12px;font-size:13px;font-weight:500;opacity:.85}
@@ -61,7 +62,7 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__lead h4{padding-right:30px}
   .ms-na__chev{display:block;position:absolute;top:24px;right:20px;width:15px;height:9px}
   .ms-na__m{display:block;margin-top:16px}
-  .ms-na__mc{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:var(--ms-ph,#15151a)}
+  .ms-na__mc{position:relative;height:min(46vh,380px);aspect-ratio:3/4;max-width:100%;margin:0 auto;overflow:hidden;background:var(--ms-ph,#15151a)}
   .ms-na__mc img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
   .ms-na__strip{display:flex;gap:12px;margin:0 -20px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;overscroll-behavior-x:contain;scrollbar-width:none}
   .ms-na__strip::-webkit-scrollbar{display:none}

@@ -163,7 +163,8 @@ export default function NightAccessClient(p: Props) {
         </header>
         <div className="ms-na__scroll" data-lenis-prevent>
           <h2 className="ms-na__title">
-            <span>{p.edition}</span>
+            <span className="ms-na__ed">{p.edition}</span>
+            <br />
             <span className="ms-na__it">{p.place}</span>
           </h2>
           <p className="ms-na__date">{p.date}</p>
