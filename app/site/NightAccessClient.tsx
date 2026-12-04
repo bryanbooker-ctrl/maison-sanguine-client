@@ -166,28 +166,15 @@ export default function NightAccessClient(p: Props) {
             {img ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="ms-na__cimg" src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
-            ) : (
-              <>
-                <span className="ms-na__ctop">{p.edition}</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="ms-na__clogo" src="/brand/ms-27.png" alt="" draggable={false} />
-                <span className="ms-na__cbot">
-                  <em>{p.place}</em>
-                  <small>{p.date}</small>
-                </span>
-              </>
-            )}
+            ) : null}
           </div>
         ) : (
           <div key={'g' + sel} className="ms-na__gal ms-na__fade" onClick={e => e.stopPropagation()}>
             <h2 className="ms-na__gt">{cur.title}</h2>
             <div className="ms-na__gm">
-              {list[g] ? (
+              {list[g] && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={list[g] as string} alt={cur.title} draggable={false} />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="ms-na__gmlogo" src="/brand/ms-27.png" alt="" draggable={false} />
               )}
             </div>
             {list.length > 1 && (
