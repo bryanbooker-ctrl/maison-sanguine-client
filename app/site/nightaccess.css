@@ -35,9 +35,9 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
 .ms-na.is-on .ms-na__stage{opacity:1;transition:opacity .7s ease .12s}
 .ms-na__cover{position:relative;height:min(74vh,820px);aspect-ratio:3/4;background:var(--ms-ph,#15151a)}
 .ms-na__cimg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.ms-na__x{position:absolute;top:24px;right:28px;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;cursor:pointer;opacity:0;transition:opacity .2s ease,background .25s ease}
-.ms-na.is-on .ms-na__x{opacity:1;transition:opacity .5s ease .1s,background .25s ease}
-.ms-na__x:hover{background:rgba(255,255,255,.22)}
+.ms-na__x{position:absolute;top:24px;right:28px;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;cursor:pointer;opacity:0;transition:opacity .2s ease,filter .25s ease}
+.ms-na.is-on .ms-na__x{opacity:1;transition:opacity .5s ease .1s,filter .25s ease}
+.ms-na__x:hover,.ms-na__x:focus-visible{filter:brightness(1.18)}
 .ms-na__x svg{width:14px;height:14px}
 @keyframes ms-na-fade{from{opacity:0}to{opacity:1}}
 .ms-na__fade{animation:ms-na-fade .5s ease both}
