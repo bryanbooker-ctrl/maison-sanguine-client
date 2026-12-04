@@ -96,3 +96,4 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__fade{animation:none!important}
 }
 html body a.ms-rh__btn:focus,html body a.ms-rh__btn:focus-visible{outline:none!important;box-shadow:none!important}
+@media (min-width:768px){.ms-na__bg{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}.ms-na__panel{background:transparent;border-color:transparent}.ms-na__foot{background:linear-gradient(to top,rgba(0,0,0,.98) 40%,rgba(0,0,0,0))}}
