@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-type Row = { title: string; text: string }
+type Row = { title: string; text: string[] }
 
 type Props = {
   title: string
@@ -12,6 +12,7 @@ type Props = {
   date: string
   intro: string
   rows: Row[]
+  cover: string
   href: string
   labels: { request: string; includes: string; close: string }
 }
@@ -20,14 +21,15 @@ export default function NightAccessClient(p: Props) {
   const [visible, setVisible] = useState(false)
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
+  const [img, setImg] = useState(true)
   const root = useRef<HTMLDivElement>(null)
-  const closeBtn = useRef<HTMLButtonElement>(null)
   const from = useRef<HTMLElement | null>(null)
   const timer = useRef(0)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
     setOpen(null)
+    setImg(true)
     setVisible(true)
     requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
   }, [])
@@ -60,7 +62,7 @@ export default function NightAccessClient(p: Props) {
     const html = document.documentElement
     const prev = html.style.overflow
     html.style.overflow = 'hidden'
-    const focus = window.setTimeout(() => closeBtn.current?.focus({ preventScroll: true }), 80)
+    const focus = window.setTimeout(() => root.current?.focus({ preventScroll: true }), 80)
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         hide()
@@ -91,7 +93,7 @@ export default function NightAccessClient(p: Props) {
   if (!visible) return null
 
   return createPortal(
-    <div ref={root} className={'ms-na' + (shown ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label={p.title}>
+    <div ref={root} tabIndex={-1} className={'ms-na' + (shown ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label={p.title}>
       <div className="ms-na__bg" onClick={hide} />
       <section className="ms-na__panel">
         <header className="ms-na__head">
@@ -121,7 +123,9 @@ export default function NightAccessClient(p: Props) {
               </button>
               <div className="ms-na__more">
                 <div>
-                  <p>{r.text}</p>
+                  {r.text.map(line => (
+                    <p key={line}>{line}</p>
+                  ))}
                 </div>
               </div>
             </div>
@@ -134,17 +138,24 @@ export default function NightAccessClient(p: Props) {
         </div>
       </section>
       <div className="ms-na__stage" onClick={hide}>
-        <div className="ms-na__cover" onClick={e => e.stopPropagation()}>
-          <span className="ms-na__ctop">{p.edition}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ms-na__clogo" src="/brand/ms-27.png" alt="" draggable={false} />
-          <span className="ms-na__cbot">
-            <em>{p.place}</em>
-            <small>{p.date}</small>
-          </span>
+        <div className={'ms-na__cover' + (img ? ' has-img' : '')} onClick={e => e.stopPropagation()}>
+          {img ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="ms-na__cimg" src={p.cover} alt={p.title} draggable={false} onError={() => setImg(false)} />
+          ) : (
+            <>
+              <span className="ms-na__ctop">{p.edition}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="ms-na__clogo" src="/brand/ms-27.png" alt="" draggable={false} />
+              <span className="ms-na__cbot">
+                <em>{p.place}</em>
+                <small>{p.date}</small>
+              </span>
+            </>
+          )}
         </div>
       </div>
-      <button ref={closeBtn} type="button" className="ms-na__x" aria-label={p.labels.close} onClick={hide}>
+      <button type="button" className="ms-na__x" aria-label={p.labels.close} onClick={hide}>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           <path d="M3 3l10 10M13 3L3 13" />
         </svg>

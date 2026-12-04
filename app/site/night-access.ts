@@ -58,8 +58,9 @@ export const NIGHT_ACCESS_COPY = {
   close: 'Close',
   intro:
     'Includes access to the entire event, a selection of champagnes, spirits and cocktails carefully curated by the House, as well as a personalised welcome shaped by the preferences provided in advance.',
-  founderTitle: 'Founding Membership',
-  founderText: 'As a Founding Member, you receive priority access to every other night of the Season.',
-  communityTitle: 'Community Access',
-  communityText: 'Access to the My MS community throughout the Season.',
+  membershipTitle: 'My MS Membership',
+  founderText:
+    'For the first Season of Maison Sanguine, members join directly and receive priority admission to the nights and experiences of the Season.',
+  membershipText:
+    "My MS gives you access to the entire Maison Sanguine universe, where hospitality, entertainment and community meet. Discover new experiences, meet the members of the community and access all the House's services, wherever you are in the world.",
 }
