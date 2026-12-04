@@ -1,7 +1,7 @@
 .ms-na{position:fixed;inset:0;z-index:2147483000;color:#fff;font-family:var(--font,inherit);-webkit-font-smoothing:antialiased;outline:none}
 .ms-na :focus{outline:none}
 .ms-na :focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:3px}
-.ms-na__bg{position:absolute;inset:0;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity .45s ease}
+.ms-na__bg{position:absolute;inset:0;background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity .3s ease}
 .ms-na.is-on .ms-na__bg{opacity:1}
 .ms-na__panel{position:absolute;left:24px;top:24px;bottom:24px;width:clamp(360px,28vw,440px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:26px;background:rgba(22,22,27,.84);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);opacity:0;transform:translate3d(0,16px,0) scale(.985);transition:opacity .5s ease,transform .6s cubic-bezier(.16,1,.3,1)}
 .ms-na.is-on .ms-na__panel{opacity:1;transform:none}
@@ -11,22 +11,21 @@
 .ms-na__head span{font-size:16px;font-weight:400;line-height:1}
 .ms-na__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 24px 112px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
 .ms-na__title{margin:14px 0 0;font-size:clamp(17px,1.4vw,21px);font-weight:300;line-height:1.15;letter-spacing:-.005em;text-transform:uppercase}
-.ms-na__title br{display:block;content:''}
 html body .ms-na__title span{display:block!important}
 .ms-na__title .ms-na__it{font-style:italic}
 .ms-na__date{margin:8px 0 0;font-size:13px;font-weight:300;opacity:.7}
 .ms-na__sub{margin:28px 0 12px;font-size:13px;font-weight:500;opacity:.85}
-.ms-na__item{margin-top:8px;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .8s cubic-bezier(.45,.05,.25,1),color .8s cubic-bezier(.45,.05,.25,1)}
+.ms-na__item{margin-top:8px;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .5s cubic-bezier(.16,1,.3,1),color .5s cubic-bezier(.16,1,.3,1)}
 .ms-na__sub+.ms-na__item{margin-top:0}
 .ms-na__item.is-sel{background:#fcfafa;color:#000}
 .ms-na__item:not(.is-sel):hover{background:rgba(255,255,255,.14)}
 .ms-na__ih{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:19px 20px;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;line-height:1.25;text-align:left;cursor:pointer}
-.ms-na__ih svg{flex:none;width:15px;height:9px;transition:transform .8s cubic-bezier(.45,.05,.25,1)}
+.ms-na__ih svg{flex:none;width:15px;height:9px;transition:transform .55s cubic-bezier(.16,1,.3,1)}
 .ms-na__item.is-sel .ms-na__ih svg{transform:rotate(180deg)}
-.ms-na__bd{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .9s cubic-bezier(.45,.05,.25,1),visibility 0s linear .9s}
-.ms-na__item.is-sel .ms-na__bd{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .9s cubic-bezier(.45,.05,.25,1),visibility 0s}
-.ms-na__bi{min-height:0;overflow:hidden;padding:0 20px;opacity:0;transition:opacity .45s ease}
-.ms-na__item.is-sel .ms-na__bi{padding-bottom:18px;opacity:1;transition:opacity .7s ease .25s}
+.ms-na__bd{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1),visibility 0s linear .6s}
+.ms-na__item.is-sel .ms-na__bd{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1),visibility 0s}
+.ms-na__bi{min-height:0;overflow:hidden;padding:0 20px;opacity:0;transition:opacity .3s ease}
+.ms-na__item.is-sel .ms-na__bi{padding-bottom:18px;opacity:1;transition:opacity .5s ease .15s}
 .ms-na__bi p{margin:0;font-size:12.5px;font-weight:400;line-height:1.4}
 .ms-na__bi p+p{margin-top:8px}
 .ms-na__foot{position:absolute;left:0;right:0;bottom:0;padding:40px 24px 24px;background:linear-gradient(to top,rgba(22,22,27,.97) 45%,rgba(22,22,27,0));pointer-events:none}

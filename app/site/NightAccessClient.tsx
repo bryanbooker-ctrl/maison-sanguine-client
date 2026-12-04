@@ -138,7 +138,7 @@ export default function NightAccessClient(p: Props) {
   useEffect(() => {
     if (!visible || sel === 0) return
     if (!window.matchMedia('(max-width:767px)').matches) return
-    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 940)
+    const t = window.setTimeout(() => lead.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 560)
     return () => window.clearTimeout(t)
   }, [visible, sel])
 
@@ -164,7 +164,6 @@ export default function NightAccessClient(p: Props) {
         <div className="ms-na__scroll" data-lenis-prevent>
           <h2 className="ms-na__title">
             <span className="ms-na__ed">{p.edition}</span>
-            <br />
             <span className="ms-na__it">{p.place}</span>
           </h2>
           <p className="ms-na__date">{p.date}</p>
