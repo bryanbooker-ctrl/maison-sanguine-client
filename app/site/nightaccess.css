@@ -29,8 +29,8 @@
 .ms-na__bi p{margin:0;font-size:12.5px;font-weight:400;line-height:1.4}
 .ms-na__bi p+p{margin-top:8px}
 .ms-na__foot{position:absolute;left:0;right:0;bottom:0;padding:40px 24px 24px;background:linear-gradient(to top,rgba(22,22,27,.97) 45%,rgba(22,22,27,0));pointer-events:none}
-html body a.ms-na__cta{display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;background:#fff;color:#000!important;font-family:inherit;font-size:14px;font-weight:500;text-decoration:none!important;pointer-events:auto;transition:filter .25s ease}
-html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightness(.9)}
+html body a.ms-na__cta{--ms-nb-gloss:linear-gradient(#000,#000);display:flex;align-items:center;justify-content:center;height:60px;padding:0 24px!important;border:1px solid transparent!important;background:var(--ms-nb-gloss) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box!important;border-radius:999px!important;color:#fff!important;font-family:var(--font,inherit)!important;font-size:14px!important;font-weight:500;text-decoration:none!important;white-space:nowrap;pointer-events:auto;transition:filter .25s ease}
+html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightness(1.18)}
 .ms-na__stage{position:absolute;top:0;bottom:0;right:0;left:calc(24px + clamp(360px,28vw,440px));display:grid;place-items:center;opacity:0;transition:opacity .2s ease}
 .ms-na.is-on .ms-na__stage{opacity:1;transition:opacity .7s ease .12s}
 .ms-na__cover{position:relative;height:min(74vh,820px);aspect-ratio:3/4;background:var(--ms-ph,#15151a)}
@@ -87,7 +87,7 @@ html body a.ms-na__cta:hover,html body a.ms-na__cta:focus-visible{filter:brightn
   .ms-na__strip{margin:0 -22px;padding:0 22px;scroll-padding:0 22px}
   .ms-na__dots{margin-top:16px}
   .ms-na__foot{padding-left:24px;padding-right:24px}
-  html body a.ms-na__cta{height:56px;font-size:14px;font-weight:500}
+  html body a.ms-na__cta{height:56px}
   .ms-na__x{width:44px;height:44px;right:20px}
 }
 
