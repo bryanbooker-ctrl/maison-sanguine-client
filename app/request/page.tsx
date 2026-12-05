@@ -462,13 +462,6 @@ export default function RequestPage() {
         className={'ms-split' + (side ? ' is-' + side : ' is-idle') + (open ? ' is-open' : '')}
         aria-hidden={!birthYear}
       >
-        {!open && (
-          <a className="ms-split__x" href={eventPage()} aria-label="Close">
-            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M2 2l10 10M12 2L2 12" />
-            </svg>
-          </a>
-        )}
         {SIDES.map(k => {
           const on = side === k
           const c = CAP[k]
