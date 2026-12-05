@@ -7,7 +7,7 @@ const clean = (v: unknown, max = 120) => (typeof v === 'string' ? v.trim().slice
 export async function POST(request: Request) {
   const supabase = await createUserClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user || !user.email) return NextResponse.json({ error: 'auth' }, { status: 401 })
+  if (user && !user.email) return NextResponse.json({ error: 'auth' }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
   const edition_slug = clean(body.edition, 80)
@@ -25,6 +25,13 @@ export async function POST(request: Request) {
   const birth_year = Number(body.birth_year)
   const partner_consent = !!body.partner_consent
   const thisYear = new Date().getFullYear()
+  const guestEmail = clean(body.email, 160).toLowerCase()
+  const password = typeof body.password === 'string' ? body.password : ''
+
+  if (!user) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) return NextResponse.json({ error: 'email' }, { status: 400 })
+    if (password.length < 8 || password.length > 72) return NextResponse.json({ error: 'password' }, { status: 400 })
+  }
 
   if (!edition_slug || !first_name || !last_name || !phone || !city || !country || !activity || !body.consent) {
     return NextResponse.json({ error: 'missing' }, { status: 400 })
@@ -38,25 +45,40 @@ export async function POST(request: Request) {
   const { data: edition } = await admin.from('editions').select('*').eq('slug', edition_slug).single()
   if (!edition || !edition.is_open) return NextResponse.json({ error: 'edition' }, { status: 400 })
 
-  const { data: existing } = await admin.from('admissions').select('id')
-    .eq('user_id', user.id).eq('edition_slug', edition_slug).in('status', ['pending', 'accepted', 'paid']).limit(1)
-  if (existing && existing.length) return NextResponse.json({ error: 'duplicate' }, { status: 409 })
+  let uid = user?.id || ''
+  let email = user?.email || ''
+
+  if (user) {
+    const { data: existing } = await admin.from('admissions').select('id')
+      .eq('user_id', uid).eq('edition_slug', edition_slug).in('status', ['pending', 'accepted', 'paid']).limit(1)
+    if (existing && existing.length) return NextResponse.json({ error: 'duplicate' }, { status: 409 })
+  } else {
+    const { data: created, error: cErr } = await admin.auth.admin.createUser({
+      email: guestEmail, password, email_confirm: true, user_metadata: { first_name, last_name },
+    })
+    if (cErr || !created.user) {
+      const taken = /already|registered|exists/i.test(cErr?.message || '')
+      return NextResponse.json({ error: taken ? 'exists' : 'save' }, { status: taken ? 409 : 500 })
+    }
+    uid = created.user.id
+    email = guestEmail
+  }
 
   const { error } = await admin.from('admissions').insert({
-    user_id: user.id, edition_slug, email: user.email, first_name, last_name, phone, city, country,
+    user_id: uid, edition_slug, email, first_name, last_name, phone, city, country,
     instagram: instagram || null, places, companion_name: companion_name || null,
     activity, website: website || null, birth_year, partner_consent,
   })
   if (error) return NextResponse.json({ error: 'save' }, { status: 500 })
 
-  await admin.from('profiles').update({ first_name, last_name, phone }).eq('id', user.id)
+  await admin.from('profiles').update({ first_name, last_name, phone }).eq('id', uid)
 
-  if (edition.kind === 'masterclass') await sendEmail(user.email, 'Your booking has been received', emails.bookingReceived(edition.name, first_name))
-  else await sendEmail(user.email, 'Your request has been received', emails.received(edition.name, first_name))
+  if (edition.kind === 'masterclass') await sendEmail(email, 'Your booking has been received', emails.bookingReceived(edition.name, first_name))
+  else await sendEmail(email, 'Your request has been received', emails.received(edition.name, first_name))
   const adminList = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim()).filter(Boolean)
   if (adminList.length) {
     await sendEmail(adminList, `${edition.kind === 'masterclass' ? 'New masterclass booking' : 'New admission request'}: ${first_name} ${last_name}, ${edition.name}`, emails.adminNew({
-      Edition: edition.name, Name: `${first_name} ${last_name}`, Email: user.email, Phone: phone,
+      Edition: edition.name, Name: `${first_name} ${last_name}`, Email: email, Phone: phone,
       City: `${city}, ${country}`, Activity: activity, Instagram: instagram ? `@${instagram}` : null, Website: website || null,
       Places: places, Companion: companion_name || null,
       'Partner content': partner_consent ? 'Accepted' : 'Declined', 'Birth year': birth_year,
