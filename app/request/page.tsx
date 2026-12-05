@@ -43,6 +43,12 @@ function eventPage() {
   return EVENT_PAGES.includes(slug) ? `https://maisonsanguine.com/event/${slug}` : 'https://maisonsanguine.com/night-collection'
 }
 
+function toLogin() {
+  const path = window.location.pathname
+  const pre = path.replace(/\/request\/?$/, '')
+  window.location.href = `${pre}/auth/login?next=${encodeURIComponent(path + window.location.search)}`
+}
+
 function AgeGate({ onPass, kind }: { onPass: (year: number) => void; kind: Kind }) {
   const [d, setD] = useState(['', '', '', ''])
   const [err, setErr] = useState('')
@@ -127,6 +133,7 @@ export default function RequestPage() {
     partner_consent: false, consent: false,
   })
   const [birthYear, setBirthYear] = useState<number | null>(null)
+  const [authed, setAuthed] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState('')
@@ -152,14 +159,23 @@ export default function RequestPage() {
         email: user?.email || '',
         phone: p?.phone || '',
       }))
+      setAuthed(!!user)
       try {
         const y = Number(sessionStorage.getItem('ms_age'))
-        if (y && new Date().getFullYear() - y >= 21) setBirthYear(y)
+        if (y && new Date().getFullYear() - y >= 21) {
+          if (!user) { toLogin(); return }
+          setBirthYear(y)
+        }
       } catch {}
       setReady(true)
     }
     load()
   }, [])
+
+  const passAge = (y: number) => {
+    if (!authed) { toLogin(); return }
+    setBirthYear(y)
+  }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF(s => ({ ...s, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }))
@@ -205,7 +221,7 @@ export default function RequestPage() {
 
   return (
     <main>
-      {!birthYear && <AgeGate onPass={setBirthYear} kind={kind} />}
+      {!birthYear && <AgeGate onPass={passAge} kind={kind} />}
       <section className={`ms-sign ms-sign--dark${birthYear ? '' : ' is-gated'}`} aria-hidden={!birthYear}>
         {mc ? (
           <h1 className="ms-sign__title">

@@ -5,7 +5,7 @@ import { TRANSLATED } from '@/lib/locales'
 import { ACCESS_COOKIE, MAINTENANCE_ON, accessToken, maintenanceHtml } from '@/lib/maintenance'
 import { INTL, LANGS, homePath, isContext, locationOf, parsePrefix, prefixOf } from '@/lib/locations'
 
-const PROTECTED = ['/dashboard', '/request', '/admin']
+const PROTECTED = ['/dashboard', '/admin']
 
 const STUDIO_PAGES = ['born-in-paris', 'at-the-heart-of-mastery', 'designing-night', 'the-studio']
 
