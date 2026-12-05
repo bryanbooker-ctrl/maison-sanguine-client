@@ -50,8 +50,7 @@ html body section.ms-sign button.ms-split__link{display:inline-block;margin:2px 
   .ms-split__p,.ms-split__bg img,.ms-split__shade,.ms-split__cap{transition:none!important}
   .ms-split__body{animation:none}
 }
-html:has(.ms-split) #ms-header,html:has(.ms-split) #ms-foot-host{display:none!important}
-.ms-split{--ms-header-h:48px}
+html:has(.ms-split:not(.is-open)) #ms-header,html:has(.ms-split:not(.is-open)) #ms-foot-host{display:none!important}
 .ms-split__cap{right:0;width:auto;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none}
 .ms-split__cap:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:-8px}
 @media (max-width:767px){.ms-split__cap{width:auto;height:auto;bottom:0;padding:0}}
