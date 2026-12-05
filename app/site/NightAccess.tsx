@@ -1,6 +1,6 @@
 import { getLocale, localizeHref, t } from '@/lib/i18n'
 import NightAccessClient from './NightAccessClient'
-import { NIGHT_ACCESS, NIGHT_ACCESS_COPY as C, NIGHT_ACCESS_GALLERY, type NightKey } from './night-access'
+import { NIGHT_ACCESS, NIGHT_ACCESS_COPY as C, NIGHT_ACCESS_GALLERY, NIGHT_HOSPITALITY_GALLERY, type NightKey } from './night-access'
 import './nightaccess.css'
 
 export default async function NightAccess({ night }: { night: NightKey }) {
@@ -8,6 +8,11 @@ export default async function NightAccess({ night }: { night: NightKey }) {
   const n = NIGHT_ACCESS[night]
   const tr = (s: string) => t(s, locale)
   const rows = [
+    {
+      title: tr(C.hospitalityTitle),
+      text: [tr(C.hospitalityText)],
+      gallery: NIGHT_HOSPITALITY_GALLERY,
+    },
     {
       title: tr(C.membershipTitle),
       text: [...(n.founder ? [tr(C.founderText)] : []), tr(C.membershipText)],
@@ -20,7 +25,7 @@ export default async function NightAccess({ night }: { night: NightKey }) {
       edition={tr(n.edition)}
       place={tr(n.place)}
       date={tr(n.date)}
-      intro={tr(C.intro)}
+      intro={tr(n.about)}
       rows={rows}
       cover={`/night-covers/${night}.jpg`}
       href={localizeHref(`/request?edition=${n.slug}`, locale)}
