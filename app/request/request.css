@@ -50,3 +50,10 @@ html body section.ms-sign button.ms-split__link{display:inline-block;margin:2px 
   .ms-split__p,.ms-split__bg img,.ms-split__shade,.ms-split__cap{transition:none!important}
   .ms-split__body{animation:none}
 }
+html:has(.ms-split) #ms-header,html:has(.ms-split) #ms-foot-host{display:none!important}
+.ms-split{--ms-header-h:48px}
+html body .ms-split a.ms-split__x{position:fixed;top:24px;right:28px;z-index:5;display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;transition:filter .25s ease,opacity .4s ease}
+html body .ms-split a.ms-split__x:hover,html body .ms-split a.ms-split__x:focus-visible{filter:brightness(1.18);outline:none}
+.ms-split__x svg{width:14px;height:14px}
+.ms-split:not(.is-idle) .ms-split__x{opacity:0;pointer-events:none}
+@media (max-width:767px){html body .ms-split a.ms-split__x{top:calc(env(safe-area-inset-top,0px) + 14px);right:16px}}
