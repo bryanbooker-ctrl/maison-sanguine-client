@@ -484,16 +484,7 @@ export default function RequestPage() {
               {open && on ? (
                 <div className="ms-split__body">{k === 'member' && !authed ? loginView : formView}</div>
               ) : (
-                <div className="ms-split__cap" onClick={() => !side && go(k)}>
-                  <div className="ms-split__t" role="heading" aria-level={2}>
-                    <div>{c.t[0]}</div>
-                    <div className="ms-split__it">{c.t[1]}</div>
-                  </div>
-                  <p className="ms-split__d">{c.d}</p>
-                  <button type="button" className="ms-split__go" tabIndex={side ? -1 : 0} onClick={e => { e.stopPropagation(); if (!side) go(k) }}>
-                    {c.go}
-                  </button>
-                </div>
+                <button type="button" className="ms-split__cap" aria-label={c.go} tabIndex={side ? -1 : 0} onClick={() => { if (!side) go(k) }} />
               )}
             </div>
           )
