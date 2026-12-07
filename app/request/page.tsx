@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import AuthSplit from '@/app/site/AuthSplit'
 import Pick from './Pick'
 import Behind from './Behind'
-import { BEHIND_COPY, BEHIND_ITEMS } from './behind-data'
+import { BEHIND_COPY, BEHIND_ITEM } from './behind-data'
 
 type Edition = { slug: string; name: string; edition_date: string | null; is_open: boolean; kind?: string | null }
 type Kind = 'night' | 'masterclass'
@@ -444,7 +444,7 @@ export default function RequestPage() {
     <main>
       <section className="ms-sign ms-sign--dark ms-req ms-done-page">
         {behind ? (
-          <Behind items={BEHIND_ITEMS} eyebrow={BEHIND_COPY.eyebrow} title={BEHIND_COPY.title} text={BEHIND_COPY.text} />
+          <Behind item={BEHIND_ITEM} eyebrow={BEHIND_COPY.eyebrow} title={BEHIND_COPY.title} text={BEHIND_COPY.text} />
         ) : (
         <div key="done" className={'ms-done' + (doneText ? ' is-up' : '') + (thanksOut ? ' is-out' : '')} role="status" aria-live="polite">
           <div className="ms-done__g">

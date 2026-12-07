@@ -112,30 +112,23 @@ html body section.ms-sign h2.ms-behind__title{margin:0!important;padding:0!impor
 html body section.ms-sign h2.ms-behind__title span{display:block}
 html body section.ms-sign h2.ms-behind__title span.ms-it{font-style:italic!important;font-weight:300!important}
 html body section.ms-sign p.ms-behind__text{max-width:520px;margin:16px auto 0!important;padding:0!important;font-family:var(--font)!important;font-size:15px!important;font-weight:300!important;line-height:1.45!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important;text-align:center!important}
-.ms-behind__reel{--h:min(32svh,400px);--w:calc(var(--h) * .8);position:relative;flex:1 1 auto;min-height:0;margin-top:clamp(16px,3svh,36px);overflow:hidden;outline:none;touch-action:pan-x;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%)}
-.ms-behind__card{position:absolute;top:50%;left:50%;width:var(--w);height:var(--h);overflow:hidden;border-radius:18px;background:var(--ms-ph,#15151a);box-shadow:0 0 0 1px rgb(40,40,40);cursor:pointer;transform-origin:center;transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .9s cubic-bezier(.65,0,.35,1);will-change:transform}
+.ms-behind__card{position:relative;width:var(--w);height:calc(var(--w) * .5625);overflow:hidden;border-radius:18px;background:var(--ms-ph,#15151a);box-shadow:0 0 0 1px rgb(40,40,40);cursor:pointer}
 .ms-behind__card video,.ms-behind__card img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .ms-behind__veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 45%);pointer-events:none;transition:opacity .5s ease}
-.ms-behind__card.is-playing .ms-behind__veil,.ms-behind__card.is-playing .ms-behind__cap{opacity:0}
-.ms-behind__cap{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-direction:column;gap:4px;text-align:left;pointer-events:none;transition:opacity .5s ease}
-.ms-behind__cap span{font-family:var(--font);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.ms-behind__cap strong{font-family:var(--font);font-size:16px;font-weight:400;color:#fff}
 html body section.ms-sign button.ms-behind__play{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 -38px;padding:0;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;cursor:pointer;animation:msFade .8s cubic-bezier(.16,1,.3,1) .5s both;transition:filter .25s ease,opacity .4s ease}
 html body section.ms-sign button.ms-behind__play:hover,html body section.ms-sign button.ms-behind__play:focus-visible{filter:brightness(1.18);outline:none}
 .ms-behind__play svg{width:24px;height:24px;margin-left:2px}
 .ms-behind__card.is-playing .ms-behind__play{opacity:0}
 .ms-behind__card.is-playing:hover .ms-behind__play{opacity:1}
 .ms-behind__card.is-playing .ms-behind__play svg{margin-left:0}
-.ms-behind__dots{position:absolute;top:50%;right:clamp(16px,6vw,96px);z-index:20;display:flex;flex-direction:column;gap:8px;transform:translateY(-50%)}
-html body section.ms-sign .ms-behind__dots button{width:7px;height:7px;margin:0;padding:0;border:1px solid #fff;border-radius:7px;background:transparent;cursor:pointer;transition:height .35s ease,background .35s ease}
-html body section.ms-sign .ms-behind__dots button.is-on{height:22px;background:#fff}
 @media (min-width:768px){
   html body section.ms-sign h2.ms-behind__title{font-size:var(--ms-h2-d)!important}
   html body section.ms-sign p.ms-behind__text{font-size:clamp(14px,1.1vw,20px)!important}
-  .ms-behind__reel{--h:min(34svh,440px)}
-}
-@media (max-width:767px){
-  .ms-behind__reel{--h:min(30svh,320px)}
-  .ms-behind__dots{right:12px}
 }
 @media (prefers-reduced-motion:reduce){.ms-behind,.ms-behind__card,.ms-done{animation:none;transition:none}}
+.ms-behind__stage{--w:min(72vw,calc((100svh - var(--ms-header-h,100px) - 300px) * 1.7778),1040px);flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:clamp(20px,4svh,48px)}
+.ms-behind__card.is-playing .ms-behind__veil{opacity:0}
+@media (max-width:767px){
+  .ms-behind__stage{--w:calc(100vw - 48px);align-items:flex-start;margin-top:32px}
+  html body section.ms-sign button.ms-behind__play{width:60px;height:60px;margin:-30px 0 0 -30px}
+}
