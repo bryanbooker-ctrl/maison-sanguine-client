@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createUserClient, createServiceClient } from '@/lib/supabase-server'
 import { emails, sendEmail } from '@/lib/email'
-import { CODE_TTL_MIN, checkAdmission, checkAge, hashCode, isEmail, newCode, openEdition, parseAdmission, saveAdmission } from '@/lib/admissions'
+import { CODE_TTL_MIN, checkAdmission, checkAge, hashCode, isEmail, newCode, openEdition, ipHash, parseAdmission, saveAdmission } from '@/lib/admissions'
 
 export async function POST(request: Request) {
   const supabase = await createUserClient()
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (!edition) return NextResponse.json({ error: 'edition' }, { status: 400 })
 
   if (user) {
-    const res = await saveAdmission(admin, user.id, email, d, edition)
+    const res = await saveAdmission(admin, user.id, email, d, edition, ipHash(request))
     if ('error' in res) return NextResponse.json({ error: res.error }, { status: res.status })
     return NextResponse.json({ ok: true, edition: res.edition })
   }

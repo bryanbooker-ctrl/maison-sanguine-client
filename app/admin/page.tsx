@@ -6,17 +6,36 @@ type Admission = {
   id: string; created_at: string; edition_slug: string; email: string; first_name: string | null; last_name: string | null
   phone: string | null; city: string | null; country: string | null; instagram: string | null; places: number
   companion_name: string | null; nationality?: string | null; activity: string | null; website: string | null; birth_year: number | null
-  partner_consent: boolean | null; id_status: string | null; id_note: string | null; status: 'pending' | 'accepted' | 'declined' | 'paid'; invitation_code: string | null
+  partner_consent: boolean | null; id_status: string | null; id_note: string | null; status: 'pending' | 'accepted' | 'declined' | 'paid' | 'expired'; invitation_code: string | null
+  user_id: string; pay_by?: string | null; ip_hash?: string | null
 }
 type Edition = { slug: string; name: string; edition_date: string | null; price_cents: number | null; currency: string | null; is_open: boolean }
-type Filter = 'pending' | 'accepted' | 'paid' | 'declined' | 'all'
+type Filter = 'pending' | 'accepted' | 'paid' | 'declined' | 'expired' | 'all'
 
-const LABEL: Record<Admission['status'], string> = { pending: 'Pending', accepted: 'Awaiting payment', paid: 'Confirmed', declined: 'Declined' }
-const FILTERS: [Filter, string][] = [['pending', 'Pending'], ['accepted', 'Awaiting payment'], ['paid', 'Confirmed'], ['declined', 'Declined'], ['all', 'All']]
+const LABEL: Record<Admission['status'], string> = { pending: 'Pending', accepted: 'Awaiting payment', paid: 'Confirmed', declined: 'Declined', expired: 'Expired' }
+const FILTERS: [Filter, string][] = [['pending', 'Pending'], ['accepted', 'Awaiting payment'], ['paid', 'Confirmed'], ['declined', 'Declined'], ['expired', 'Expired'], ['all', 'All']]
 
 const ID_LABEL: Record<string, string> = { none: 'Not started', processing: 'In review', verified: 'Verified', failed: 'Not verified' }
 
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+const fmtTime = (d: string) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
+
+function history(r: Admission, rows: Admission[]) {
+  const same = (x: Admission) => x.id !== r.id && (x.user_id === r.user_id || x.email.toLowerCase() === r.email.toLowerCase())
+  const past = rows.filter(same)
+  const notes: string[] = []
+  const unpaid = past.filter(x => x.status === 'expired').length
+  const declined = past.filter(x => x.status === 'declined').length
+  if (unpaid) notes.push(`${plural(unpaid, 'invitation')} never paid`)
+  if (declined) notes.push(`${plural(declined, 'request')} declined before`)
+  if (past.length >= 3) notes.push(`${past.length} other requests`)
+  if (r.ip_hash) {
+    const others = new Set(rows.filter(x => x.ip_hash === r.ip_hash && x.email.toLowerCase() !== r.email.toLowerCase()).map(x => x.email.toLowerCase()))
+    if (others.size) notes.push(`Same device as ${plural(others.size, 'other email')}`)
+  }
+  return notes
+}
 
 export default function AdminPage() {
   const [state, setState] = useState<'loading' | 'forbidden' | 'ok'>('loading')
@@ -98,6 +117,7 @@ export default function AdminPage() {
           {list.map(r => {
             const ed = eds[r.edition_slug]
             const asking = confirm?.id === r.id
+            const flags = history(r, rows)
             return (
               <article key={r.id} className="ms-adm__row">
                 <div className="ms-adm__who">
@@ -119,8 +139,10 @@ export default function AdminPage() {
                   {r.status !== 'pending' && r.status !== 'declined' && (
                     <div><dt>Identity</dt><dd>{ID_LABEL[r.id_status || 'none'] || 'Not started'}{r.id_note ? ` · ${r.id_note}` : ''}</dd></div>
                   )}
+                  {r.status === 'accepted' && r.pay_by && <div><dt>Pay by</dt><dd>{fmtTime(r.pay_by)}</dd></div>}
                   {r.invitation_code && <div><dt>Code</dt><dd className="ms-adm__code">{r.invitation_code}</dd></div>}
                 </dl>
+                {flags.length > 0 && <p className="ms-adm__flag">{flags.join(' · ')}</p>}
                 {r.status === 'pending' && (
                   <div className="ms-adm__act">
                     {asking ? (

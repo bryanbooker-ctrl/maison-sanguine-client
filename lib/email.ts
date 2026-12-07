@@ -166,11 +166,22 @@ export const emails = {
         firstName ? `Dear ${esc(firstName)},` : 'Hello,',
         `Our selection committee is delighted to confirm your admission to ${esc(edition)}.`,
         payHref
-          ? 'To secure your place, please complete your reservation. You will first be asked to verify your identity with an official ID, then to proceed to payment.'
+          ? 'To secure your place, please complete your reservation within 72 hours. You will first be asked to verify your identity with an official ID, then to proceed to payment. After this time, your place will be offered to another guest.'
           : 'Your reservation is confirmed. All the details of your night are now available in your MS Account.',
         `Your invitation code: <strong style="font-weight:500;letter-spacing:.08em;">${esc(code)}</strong><br><span style="color:rgba(255,255,255,.5);">This unique code certifies the authenticity of your invitation.</span>`,
       ],
       { label: payHref ? 'Complete my reservation' : 'My MS Account', href: payHref || `${siteUrl()}/dashboard?tab=experiences` }
+    )
+  },
+  expired(edition: string, firstName: string) {
+    return layout(
+      ['Your', 'invitation'],
+      [
+        firstName ? `Dear ${esc(firstName)},` : 'Hello,',
+        `The time reserved to complete your reservation for ${esc(edition)} has now passed, and your place has been offered to another guest.`,
+        'We would be delighted to consider your request for a future night of the Season.',
+      ],
+      { label: 'Discover the Season', href: 'https://maisonsanguine.com/night-collection' }
     )
   },
   declined(edition: string, firstName: string) {

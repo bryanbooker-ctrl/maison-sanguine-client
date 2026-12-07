@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase-server'
-import { CODE_MAX_TRIES, guestAccount, hashCode, isEmail, openEdition, saveAdmission, type AdmissionData } from '@/lib/admissions'
+import { CODE_MAX_TRIES, guestAccount, hashCode, isEmail, openEdition, ipHash, saveAdmission, type AdmissionData } from '@/lib/admissions'
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}))
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const account = await guestAccount(admin, email, d.first_name, d.last_name)
   if ('error' in account) return NextResponse.json({ error: account.error }, { status: account.status })
 
-  const res = await saveAdmission(admin, account.uid, email, d, edition)
+  const res = await saveAdmission(admin, account.uid, email, d, edition, ipHash(request))
   if ('error' in res && res.error !== 'duplicate') return NextResponse.json({ error: res.error }, { status: res.status })
 
   await admin.from('access_codes').delete().eq('email', email)

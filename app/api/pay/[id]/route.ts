@@ -5,6 +5,7 @@ import { applyIdentity } from '@/lib/identity'
 import { cookies } from 'next/headers'
 import { currencyOf, isContext } from '@/lib/locations'
 import { fixedPrice, minorUnits } from '@/lib/prices'
+import { expireOverdue } from '@/lib/payments'
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -19,6 +20,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { data: a } = await admin.from('admissions').select('*').eq('id', id).eq('user_id', user.id).single()
   if (!a) return back()
   if (a.status === 'paid') return back('&paid=1')
+  if (a.status === 'expired') return back('&expired=1')
+  if (a.status === 'accepted' && a.pay_by && new Date(a.pay_by).getTime() < Date.now() && a.id_status !== 'processing') {
+    await expireOverdue(admin)
+    return back('&expired=1')
+  }
   if (a.status !== 'accepted') return back()
 
   const { data: ed } = await admin.from('editions').select('*').eq('slug', a.edition_slug).single()
@@ -57,6 +63,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const checkout = await createCheckout({
       name: ed.name, amount: local ?? ed.price_cents, currency: local ? wanted! : (ed.currency || 'eur'), quantity: a.places,
       email: a.email, admissionId: a.id,
+      expiresAt: Math.floor(Date.now() / 1000) + 31 * 60,
       successUrl: `${base}/api/pay/${a.id}/done?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${base}/dashboard?tab=experiences`,
     })

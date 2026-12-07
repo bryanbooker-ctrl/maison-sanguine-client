@@ -101,12 +101,19 @@ export async function guestAccount(admin: SupabaseClient, email: string, first_n
   return { uid: created.user.id }
 }
 
+export function ipHash(request: Request) {
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || request.headers.get('x-real-ip') || ''
+  if (!ip) return null
+  return createHash('sha256').update(`${ip}:${process.env.SUPABASE_SERVICE_ROLE_KEY || ''}`).digest('hex').slice(0, 24)
+}
+
 export async function saveAdmission(
   admin: SupabaseClient,
   uid: string,
   email: string,
   d: AdmissionData,
   edition: { name: string; kind?: string | null },
+  ip: string | null = null,
 ): Promise<{ ok: true; edition: string } | Fail> {
   const { data: existing } = await admin.from('admissions').select('id')
     .eq('user_id', uid).eq('edition_slug', d.edition_slug).in('status', ['pending', 'accepted', 'paid']).limit(1)
@@ -120,7 +127,7 @@ export async function saveAdmission(
   }
   let { error } = await admin.from('admissions').insert({
     ...base, places: d.places, nationality: d.nationality || null,
-    marketing_consent: d.marketing_consent, terms_accepted_at: new Date().toISOString(),
+    marketing_consent: d.marketing_consent, terms_accepted_at: new Date().toISOString(), ip_hash: ip,
   })
   if (error) {
     console.error('admissions insert', error.code, error.message)

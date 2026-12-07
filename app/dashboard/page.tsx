@@ -120,6 +120,7 @@ export default function DashboardPage() {
       }
       if (q.get('verify') === 'processing') setFlash('Your identity is being verified. This usually takes a few minutes. You can then complete your reservation from this page.')
       if (q.get('verify') === 'failed') setFlash('Your identity could not be confirmed for this invitation. Our Guest Relations team will contact you personally.')
+      if (q.get('expired') === '1') setFlash('The time reserved to complete this reservation has passed, and your place has been offered to another guest.')
       if (q.get('payment') === 'error') setFlash('The payment page could not be opened. Please try again or contact our Guest Relations team.')
       const t = q.get('tab')
       if (t === 'experiences' || t === 'wishlist' || t === 'account') setTab(t)

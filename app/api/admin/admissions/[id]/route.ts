@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createUserClient, createServiceClient, isAdmin, siteUrl } from '@/lib/supabase-server'
 import { invitationCode } from '@/lib/codes'
 import { emails, sendEmail } from '@/lib/email'
+import { payDeadline } from '@/lib/payments'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -46,6 +47,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   await admin.from('admissions').update({
     status: paid ? 'paid' : 'accepted', invitation_code: code, reviewed_at: new Date().toISOString(),
     paid_at: paid ? new Date().toISOString() : null,
+    pay_by: paid ? null : payDeadline(),
   }).eq('id', id)
 
   await sendEmail(a.email, "YOU'RE IN", emails.accepted(ed.name, a.first_name || '', code, paid ? null : `${siteUrl()}/api/pay/${a.id}`))
