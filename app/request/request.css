@@ -89,3 +89,10 @@ html body .ms-vc button.ms-vc__x:hover,html body .ms-vc button.ms-vc__x:focus-vi
 .ms-vc{--ms-ring:radial-gradient(60px 40px at 6% 0,rgba(120,190,255,.75),rgba(120,190,255,0) 70%),radial-gradient(70px 40px at 96% 100%,rgba(255,170,90,.7),rgba(255,170,90,0) 70%),radial-gradient(50px 30px at 62% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(120deg,#f4f4f6 0,#8d8d93 14%,#fdfdfe 27%,#55555b 44%,#e6e6ea 58%,#76767c 74%,#fbfbfd 88%,#a4a4aa 100%)}
 @media (max-width:767px){html body .ms-vc button.ms-vc__x{top:calc(env(safe-area-inset-top,0px) + 14px);right:16px}}
 @media (prefers-reduced-motion:reduce){.ms-vc,html body .ms-vc section.ms-vc__in{transition:none}}
+.ms-done{display:flex;flex-direction:column;justify-content:center;min-height:min(60vh,520px)}
+.ms-done__icon{display:grid;place-items:center;width:96px;height:96px;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;animation:msDoneIcon 1.9s cubic-bezier(.16,1,.3,1) both}
+.ms-done__icon svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24;animation:msDoneCheck .7s cubic-bezier(.65,0,.35,1) .35s forwards}
+@keyframes msDoneIcon{0%{opacity:0;transform:scale(.86)}22%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+@keyframes msDoneCheck{to{stroke-dashoffset:0}}
+html body section.ms-sign p.ms-done__t{margin:0!important;padding:0!important;max-width:560px;font-family:var(--font)!important;font-size:clamp(18px,1.5vw,26px)!important;font-weight:300!important;line-height:1.45!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg)!important;animation:msFade 1s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion:reduce){.ms-done__icon,.ms-done__icon svg,html body section.ms-sign p.ms-done__t{animation:none;stroke-dashoffset:0}}

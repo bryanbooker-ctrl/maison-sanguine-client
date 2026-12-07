@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './request.css'
 import { createClient } from '@/lib/supabase'
-import { NIGHT_ACCESS } from '@/app/site/night-access'
 import AuthSplit from '@/app/site/AuthSplit'
 import Pick from './Pick'
 
@@ -269,6 +268,7 @@ export default function RequestPage() {
   const [checking, setChecking] = useState(false)
   const [resent, setResent] = useState(false)
   const [vcOn, setVcOn] = useState(false)
+  const [doneText, setDoneText] = useState(false)
   const [countries] = useState(countryNames)
 
   useEffect(() => {
@@ -383,7 +383,7 @@ export default function RequestPage() {
       setVerify(data.email || f.email.trim())
       return
     }
-    if (res.ok) { setDone(true); toTop(); return }
+    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1900); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
@@ -400,7 +400,7 @@ export default function RequestPage() {
     setChecking(false)
     if (res.ok) {
       setVcOn(false)
-      window.setTimeout(() => { setVerify(''); setDone(true); toTop() }, 450)
+      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1900) }, 450)
       return
     }
     setCode('')
@@ -420,38 +420,9 @@ export default function RequestPage() {
   }
 
   const selected = editions.find(e => e.slug === f.edition)
-  const night = Object.values(NIGHT_ACCESS).find(n => n.slug === f.edition)
   const mc = kind === 'masterclass'
 
   if (!ready) return <main className="ms-acc" aria-busy="true" />
-
-  if (done) return (
-    <main>
-      <AuthSplit image="/request/form.jpg">
-      <section className="ms-sign ms-sign--dark ms-req ms-fade">
-        <h1 className="ms-sign__title">
-          <span>Request</span>
-          <span className="ms-it">received</span>
-        </h1>
-        <div className="ms-sign__intro">
-          Thank you for your interest in Maison Sanguine. Your access request will be reviewed by the Maison. You will be notified by email once a decision has been made.
-        </div>
-        {night ? (
-          <div className="ms-req__ed">
-            <div>{night.edition}</div>
-            <div className="ms-req__it">{night.place}</div>
-            <p>{night.date}</p>
-          </div>
-        ) : selected ? (
-          <div className="ms-req__ed"><div>{selected.name}</div></div>
-        ) : null}
-        <button className="ms-sign__btn" type="button" onClick={() => { window.location.href = mc ? '/masterclasses' : '/night-collection' }}>
-          Return to the Season
-        </button>
-      </section>
-      </AuthSplit>
-    </main>
-  )
 
   const codeView = !verify ? null : (
     <div className={'ms-vc' + (vcOn ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label="Verify your email">
@@ -544,8 +515,20 @@ export default function RequestPage() {
     <main>
       {gated && <AgeGate onPass={pass} kind={kind} />}
       <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
-        <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 ? termsDoc : null}>
+        <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 && !done ? termsDoc : null}>
         <section className="ms-sign ms-sign--dark ms-req">
+          {done ? (
+            <div key="done" className="ms-req__step is-fwd ms-done" role="status" aria-live="polite">
+              {!doneText ? (
+                <div key="icon" className="ms-done__icon" aria-label="Request received">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </div>
+              ) : (
+                <p key="text" className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
+              )}
+            </div>
+          ) : (
+          <>
           <div className="ms-req__top">
             <span>Access Request</span>
             <span>{pad(step + 1)} / {pad(STEPS.length)}</span>
@@ -691,6 +674,8 @@ export default function RequestPage() {
               </button>
             </form>
           </div>
+          </>
+          )}
         </section>
         </AuthSplit>
       </div>
