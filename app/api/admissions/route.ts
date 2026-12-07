@@ -37,6 +37,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, edition: res.edition })
   }
 
+  const { data: known } = await admin.from('profiles').select('id').ilike('email', email).limit(1)
+  if (known && known.length) {
+    const { data: existing } = await admin.from('admissions').select('id')
+      .eq('user_id', known[0].id).eq('edition_slug', d.edition_slug).in('status', ['pending', 'accepted', 'paid']).limit(1)
+    if (existing && existing.length) return NextResponse.json({ error: 'duplicate' }, { status: 409 })
+  }
+
   const { data: last } = await admin.from('access_codes').select('created_at').eq('email', email).maybeSingle()
   if (last && Date.now() - new Date(last.created_at).getTime() < 30000) return NextResponse.json({ error: 'wait' }, { status: 429 })
 

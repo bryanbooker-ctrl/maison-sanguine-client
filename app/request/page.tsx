@@ -13,7 +13,7 @@ type Kind = 'night' | 'masterclass'
 const ERRORS: Record<string, string> = {
   missing: 'Please complete all required fields.',
   edition: 'Requests for this night are currently closed.',
-  duplicate: 'You have already requested an invitation for this night. You can follow it from your MS Account.',
+  duplicate: 'An Access Request has already been submitted for this night with this email address. You will be notified by email once a decision has been made.',
   mc_edition: 'Bookings for this masterclass are currently closed.',
   mc_duplicate: 'You have already booked this masterclass. You can follow your booking from your MS Account.',
   auth: 'Your session has expired. Please log in again.',

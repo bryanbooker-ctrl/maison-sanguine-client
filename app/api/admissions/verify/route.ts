@@ -18,8 +18,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: row.attempts + 1 >= CODE_MAX_TRIES ? 'locked' : 'code' }, { status: 400 })
   }
 
-  await admin.from('access_codes').delete().eq('email', email)
-
   const d = row.payload as AdmissionData
   const edition = await openEdition(admin, d.edition_slug)
   if (!edition) return NextResponse.json({ error: 'edition' }, { status: 400 })
@@ -28,6 +26,9 @@ export async function POST(request: Request) {
   if ('error' in account) return NextResponse.json({ error: account.error }, { status: account.status })
 
   const res = await saveAdmission(admin, account.uid, email, d, edition)
+  if ('error' in res && res.error !== 'duplicate') return NextResponse.json({ error: res.error }, { status: res.status })
+
+  await admin.from('access_codes').delete().eq('email', email)
   if ('error' in res) return NextResponse.json({ error: res.error }, { status: res.status })
   return NextResponse.json({ ok: true, edition: res.edition })
 }
