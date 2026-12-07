@@ -442,7 +442,7 @@ export default function RequestPage() {
             {step > 0 && (
               <button type="button" className="ms-req__back" onClick={() => goStep(step - 1)}>Back</button>
             )}
-            <h1 className="ms-sign__title">
+            <h1 className={'ms-sign__title' + (last ? ' ms-req__mobile' : '')}>
               <span>{s.t[0]}</span>
               <span className="ms-it">{s.t[1]}</span>
             </h1>
