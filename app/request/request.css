@@ -92,10 +92,14 @@ html body .ms-vc button.ms-vc__x:hover,html body .ms-vc button.ms-vc__x:focus-vi
 .ms-done{display:flex;align-items:center;justify-content:center;min-height:calc(100svh - var(--ms-header-h,100px) - 120px);text-align:center}
 .ms-done__g{position:relative;display:flex;flex-direction:column;align-items:center;transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
 .ms-done.is-up .ms-done__g{transform:translate3d(0,-70px,0)}
-.ms-done__icon{display:grid;place-items:center;width:96px;height:96px;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;animation:msDoneIcon 1s cubic-bezier(.16,1,.3,1) .9s both}
-.ms-done__icon svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24;animation:msDoneCheck .8s cubic-bezier(.65,0,.35,1) 1.3s forwards}
+.ms-done__icon{display:grid;place-items:center;width:96px;height:96px;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;animation:msDoneIcon 1s cubic-bezier(.16,1,.3,1) .25s both}
+.ms-done__icon svg{width:34px;height:34px;stroke-dasharray:24;stroke-dashoffset:24;animation:msDoneCheck .8s cubic-bezier(.65,0,.35,1) .7s forwards}
 @keyframes msDoneIcon{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes msDoneCheck{to{stroke-dashoffset:0}}
 html body section.ms-sign p.ms-done__t{position:absolute;top:calc(100% + 36px);left:50%;width:min(520px,80vw);margin:0!important;padding:0!important;font-family:var(--font)!important;font-size:clamp(17px,1.4vw,24px)!important;font-weight:300!important;line-height:1.45!important;letter-spacing:0!important;text-transform:none!important;text-align:center!important;color:var(--fg)!important;opacity:0;transform:translate3d(-50%,14px,0);transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1);pointer-events:none}
 html body section.ms-sign .ms-done.is-up p.ms-done__t{opacity:1;transform:translate3d(-50%,0,0);transition-delay:.45s;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.ms-done__g,.ms-done__icon,.ms-done__icon svg,html body section.ms-sign p.ms-done__t{animation:none;transition:none;stroke-dashoffset:0}}
+html body .ms-leave .ms-auth{opacity:0;transition:opacity .8s ease}
+html body .ms-leave{pointer-events:none}
+html body section.ms-sign.ms-done-page{padding:var(--ms-header-h,100px) 24px 0!important;background:#000!important}
+.ms-done-page .ms-done{min-height:calc(100svh - var(--ms-header-h,100px))}

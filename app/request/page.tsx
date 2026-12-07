@@ -269,6 +269,7 @@ export default function RequestPage() {
   const [resent, setResent] = useState(false)
   const [vcOn, setVcOn] = useState(false)
   const [doneText, setDoneText] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [countries] = useState(countryNames)
 
   useEffect(() => {
@@ -383,9 +384,18 @@ export default function RequestPage() {
       setVerify(data.email || f.email.trim())
       return
     }
-    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 2900); return }
+    if (res.ok) { finish(); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
+  }
+
+  const finish = () => {
+    setLeaving(true)
+    window.setTimeout(() => {
+      setDone(true)
+      toTop()
+      window.setTimeout(() => setDoneText(true), 2300)
+    }, 800)
   }
 
   const confirm = async (value: string) => {
@@ -400,7 +410,7 @@ export default function RequestPage() {
     setChecking(false)
     if (res.ok) {
       setVcOn(false)
-      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 2900) }, 450)
+      window.setTimeout(() => { setVerify(''); finish() }, 450)
       return
     }
     setCode('')
@@ -423,6 +433,21 @@ export default function RequestPage() {
   const mc = kind === 'masterclass'
 
   if (!ready) return <main className="ms-acc" aria-busy="true" />
+
+  if (done) return (
+    <main>
+      <section className="ms-sign ms-sign--dark ms-req ms-done-page">
+        <div key="done" className={'ms-done' + (doneText ? ' is-up' : '')} role="status" aria-live="polite">
+          <div className="ms-done__g">
+            <div className="ms-done__icon" aria-label="Request received">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            </div>
+            <p className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
 
   const codeView = !verify ? null : (
     <div className={'ms-vc' + (vcOn ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label="Verify your email">
@@ -514,20 +539,9 @@ export default function RequestPage() {
   return (
     <main>
       {gated && <AgeGate onPass={pass} kind={kind} />}
-      <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
-        <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 && !done ? termsDoc : null}>
+      <div className={(gated ? 'ms-split-gated' : '') + (leaving ? ' ms-leave' : '')} aria-hidden={gated || leaving}>
+        <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 ? termsDoc : null}>
         <section className="ms-sign ms-sign--dark ms-req">
-          {done ? (
-            <div key="done" className={'ms-done' + (doneText ? ' is-up' : '')} role="status" aria-live="polite">
-              <div className="ms-done__g">
-                <div className="ms-done__icon" aria-label="Request received">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </div>
-                <p className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
-              </div>
-            </div>
-          ) : (
-          <>
           <div className="ms-req__top">
             <span>Access Request</span>
             <span>{pad(step + 1)} / {pad(STEPS.length)}</span>
@@ -673,8 +687,6 @@ export default function RequestPage() {
               </button>
             </form>
           </div>
-          </>
-          )}
         </section>
         </AuthSplit>
       </div>
