@@ -35,7 +35,7 @@ export default function AddInvitationPage() {
 
   return (
     <main>
-      <AuthSplit image="/request/form.jpg">
+      <AuthSplit image="/request/invitation.jpg">
         <section className="ms-sign ms-sign--dark ms-req">
           <div key={done ? 'done' : 'form'} className="ms-req__step is-fwd">
             {done ? (
