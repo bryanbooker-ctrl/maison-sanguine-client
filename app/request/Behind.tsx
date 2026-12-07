@@ -21,7 +21,7 @@ export default function Behind({ item, eyebrow, title, text }: { item: BehindIte
   return (
     <div className="ms-behind">
       <div className="ms-behind__head">
-        <p className="ms-behind__eye">{eyebrow}</p>
+        {eyebrow ? <p className="ms-behind__eye">{eyebrow}</p> : null}
         <h2 className="ms-behind__title">
           <span>{title[0]}</span>
           <span className="ms-it">{title[1]}</span>

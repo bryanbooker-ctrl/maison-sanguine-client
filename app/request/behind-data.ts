@@ -1,7 +1,7 @@
 import type { BehindItem } from './Behind'
 
 export const BEHIND_COPY = {
-  eyebrow: 'While you wait',
+  eyebrow: '',
   title: ['The making of', 'the extraordinary'] as [string, string],
   text: 'Discover the creative and technical savoir-faire behind each Maison Sanguine production, from the first artistic vision to its final expression.',
 }
