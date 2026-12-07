@@ -4,14 +4,17 @@ html body:has(.ms-auth) #ms-header .ms-navigation__scroll-bg{opacity:0!important
 .ms-auth__media{position:absolute;inset:0;overflow:hidden;background:var(--ms-ph,#15151a)}
 .ms-auth__media img{display:block;width:100%;height:100%;object-fit:cover;animation:msAuthImg 1.4s cubic-bezier(.16,1,.3,1) both}
 @keyframes msAuthImg{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-.ms-auth__veil{position:absolute;inset:0;background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%);clip-path:polygon(0 0,100% 0,100% 100%,50% 100%,50% var(--hh),0 var(--hh))}
+.ms-auth__veil{position:absolute;inset:0;background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%)}
+.ms-auth{--g:14px}
+.ms-auth__win{position:absolute;top:var(--hh);left:var(--g);bottom:var(--g);width:calc(50% - var(--g));overflow:hidden;border-radius:22px;background:var(--ms-ph,#15151a)}
+.ms-auth__win img{position:absolute;top:calc(var(--hh) * -1);left:calc(var(--g) * -1);display:block;width:100vw;max-width:none;height:100vh;height:100svh;object-fit:cover;animation:msAuthImg 1.4s cubic-bezier(.16,1,.3,1) both}
 .ms-auth__main{position:absolute;top:var(--hh);right:0;bottom:0;display:flex;flex-direction:column;align-items:center;width:50%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px 0 64px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
 html body .ms-auth section.ms-sign{width:100%;max-width:640px;min-height:0;margin:auto 0;padding:0 clamp(24px,5vw,96px)!important;background:transparent!important}
 html body .ms-auth section.ms-sign button.ms-sign__btn{width:100%;min-width:0}
 @media (max-width:900px){
   .ms-auth{--hh:var(--ms-header-h,82px)}
-  .ms-auth__veil{clip-path:none}
+  .ms-auth__win{display:none}
   .ms-auth__main{width:100%;padding:32px 0 56px}
   html body .ms-auth section.ms-sign{margin:0;padding:0 24px!important}
 }
-@media (prefers-reduced-motion:reduce){.ms-auth__media img{animation:none}}
+@media (prefers-reduced-motion:reduce){.ms-auth__media img,.ms-auth__win img{animation:none}}

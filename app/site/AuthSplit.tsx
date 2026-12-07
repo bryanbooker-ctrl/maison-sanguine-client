@@ -14,6 +14,12 @@ export default function AuthSplit({ image, children }: { image: string; children
         )}
       </div>
       <div className="ms-auth__veil" aria-hidden="true" />
+      <div className="ms-auth__win" aria-hidden="true">
+        {ok && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" draggable={false} />
+        )}
+      </div>
       <div className="ms-auth__main" data-lenis-prevent>
         {children}
       </div>
