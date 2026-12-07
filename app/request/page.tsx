@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import './request.css'
 import { createClient } from '@/lib/supabase'
 import { NIGHT_ACCESS } from '@/app/site/night-access'
+import AuthSplit from '@/app/site/AuthSplit'
 
 type Edition = { slug: string; name: string; edition_date: string | null; is_open: boolean; kind?: string | null }
 type Kind = 'night' | 'masterclass'
@@ -337,6 +338,7 @@ export default function RequestPage() {
 
   if (done) return (
     <main>
+      <AuthSplit image="/request/form.jpg">
       <section className="ms-sign ms-sign--dark ms-req">
         <h1 className="ms-sign__title">
           <span>Request</span>
@@ -358,6 +360,7 @@ export default function RequestPage() {
           Return to the Season
         </button>
       </section>
+      </AuthSplit>
     </main>
   )
 
@@ -372,7 +375,8 @@ export default function RequestPage() {
 
   if (side === 'member' && !authed) return (
     <main>
-      <section className="ms-sign ms-sign--dark">
+      <AuthSplit image="/request/login.jpg">
+      <section className="ms-sign ms-sign--dark ms-req">
         <h1 className="ms-sign__title">
           <span>Continue with</span>
           <span className="ms-it">My MS</span>
@@ -393,6 +397,7 @@ export default function RequestPage() {
           <button className="ms-sign__btn" type="submit" disabled={loggingIn}>{loggingIn ? 'Signing in' : 'Continue'}</button>
         </form>
       </section>
+      </AuthSplit>
     </main>
   )
 
@@ -404,6 +409,7 @@ export default function RequestPage() {
     <main>
       {gated && <AgeGate onPass={pass} kind={kind} />}
       <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
+        <AuthSplit image="/request/form.jpg">
         <section className="ms-sign ms-sign--dark ms-req">
           <div className="ms-req__top">
             <span>Access Request</span>
@@ -578,6 +584,7 @@ export default function RequestPage() {
             </form>
           </div>
         </section>
+        </AuthSplit>
       </div>
     </main>
   )

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { safeNext } from '@/lib/next'
+import AuthSplit from '@/app/site/AuthSplit'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -25,7 +26,8 @@ export default function LoginPage() {
 
   return (
     <main>
-      <section className="ms-sign ms-sign--dark">
+      <AuthSplit image="/request/login.jpg">
+      <section className="ms-sign ms-sign--dark ms-req">
         <h1 className="ms-sign__title">
           <span>Welcome</span>
         </h1>
@@ -52,6 +54,7 @@ export default function LoginPage() {
           </button>
         </form>
       </section>
+      </AuthSplit>
     </main>
   )
 }
