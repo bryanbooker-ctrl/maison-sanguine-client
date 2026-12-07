@@ -13,7 +13,8 @@ export default function AuthSplit({ image, children }: { image: string; children
           <img src={image} alt="" draggable={false} onError={() => setOk(false)} />
         )}
       </div>
-      <div className="ms-auth__main">
+      <div className="ms-auth__veil" aria-hidden="true" />
+      <div className="ms-auth__main" data-lenis-prevent>
         {children}
       </div>
     </div>

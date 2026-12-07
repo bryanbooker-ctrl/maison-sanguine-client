@@ -49,6 +49,11 @@ function eventPage() {
   return EVENT_PAGES.includes(slug) ? `https://maisonsanguine.com/event/${slug}` : 'https://maisonsanguine.com/night-collection'
 }
 
+function toTop() {
+  window.scrollTo({ top: 0 })
+  document.querySelector('.ms-auth__main')?.scrollTo({ top: 0 })
+}
+
 function AgeGate({ onPass, kind }: { onPass: (year: number) => void; kind: Kind }) {
   const [d, setD] = useState(['', '', '', ''])
   const [err, setErr] = useState('')
@@ -262,7 +267,7 @@ export default function RequestPage() {
     setError('')
     setDir(n > step ? 1 : -1)
     setStep(n)
-    window.scrollTo({ top: 0 })
+    toTop()
   }
 
   const doLogin = async (e: React.FormEvent) => {
@@ -283,7 +288,7 @@ export default function RequestPage() {
     }))
     setAuthed(true)
     setLoggingIn(false)
-    window.scrollTo({ top: 0 })
+    toTop()
   }
 
   const check = (n: number) => {
@@ -325,7 +330,7 @@ export default function RequestPage() {
     })
     const data = await res.json().catch(() => ({}))
     setLoading(false)
-    if (res.ok) { setDone(true); window.scrollTo({ top: 0 }); return }
+    if (res.ok) { setDone(true); toTop(); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
