@@ -133,6 +133,7 @@ export default function RequestPage() {
     partner_consent: false, consent: false,
   })
   const [birthYear, setBirthYear] = useState<number | null>(null)
+  const [ageAsk, setAgeAsk] = useState(false)
   const [authed, setAuthed] = useState(false)
   const [side, setSide] = useState<Side>('new')
   const [login, setLogin] = useState({ email: '', password: '' })
@@ -217,16 +218,21 @@ export default function RequestPage() {
     if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) { setError(ERRORS.email); return }
     if (guest && f.password.length < 8) { setError(ERRORS.password); return }
     if (!f.consent) { setError('Please accept the processing of your information to send your request.'); return }
+    send(birthYear)
+  }
+
+  const send = async (year: number | null) => {
     setLoading(true)
     const { password, ...rest } = f
     const res = await fetch('/api/admissions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...rest, birth_year: birthYear, ...(guest ? { email: f.email.trim(), password } : {}) }),
+      body: JSON.stringify({ ...rest, birth_year: year, ...(guest ? { email: f.email.trim(), password } : {}) }),
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok && guest) await supabase.auth.signInWithPassword({ email: f.email.trim(), password }).catch(() => null)
     setLoading(false)
     if (res.ok) { setDone(data.edition || ''); window.scrollTo({ top: 0 }) }
+    else if (data.error === 'birth') setAgeAsk(true)
     else setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
 
@@ -417,10 +423,19 @@ export default function RequestPage() {
     </section>
   )
 
+  const gated = !birthYear && ((side === 'new' && !authed) || ageAsk)
+  const pass = (y: number) => {
+    setBirthYear(y)
+    if (ageAsk) {
+      setAgeAsk(false)
+      send(y)
+    }
+  }
+
   return (
     <main>
-      {!birthYear && <AgeGate onPass={setBirthYear} kind={kind} />}
-      <div className={birthYear ? '' : 'ms-split-gated'} aria-hidden={!birthYear}>
+      {gated && <AgeGate onPass={pass} kind={kind} />}
+      <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
         {side === 'member' && !authed ? loginView : formView}
       </div>
     </main>

@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const activity = clean(body.activity, 120)
   let website = clean(body.website, 200)
   if (website && !/^https?:\/\//i.test(website)) website = `https://${website}`
-  const birth_year = Number(body.birth_year)
+  let birth_year = Number(body.birth_year) || 0
   const partner_consent = !!body.partner_consent
   const thisYear = new Date().getFullYear()
   const guestEmail = clean(body.email, 160).toLowerCase()
@@ -35,6 +35,13 @@ export async function POST(request: Request) {
 
   if (!edition_slug || !first_name || !last_name || !phone || !city || !country || !activity || !body.consent) {
     return NextResponse.json({ error: 'missing' }, { status: 400 })
+  }
+
+  if (user && !birth_year) {
+    const { data: prev } = await createServiceClient().from('admissions').select('birth_year')
+      .eq('user_id', user.id).not('birth_year', 'is', null).order('created_at', { ascending: false }).limit(1)
+    birth_year = Number(prev?.[0]?.birth_year) || 0
+    if (!birth_year) return NextResponse.json({ error: 'birth' }, { status: 400 })
   }
 
   if (!Number.isInteger(birth_year) || birth_year < thisYear - 110 || thisYear - birth_year < 21) {
