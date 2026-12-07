@@ -59,7 +59,7 @@ html body section.ms-sign.ms-req button.ms-sign__btn:hover:not([disabled]),html 
 .ms-pick.is-open::after{top:calc(50% - 4px);transform:rotate(-135deg)}
 html body section.ms-sign .ms-pick .ms-sign__input{padding-right:28px!important;cursor:pointer}
 html body section.ms-sign .ms-pick .ms-sign__input.is-empty{color:var(--mute)!important}
-.ms-pick__list{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;max-height:264px;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain;list-style:none;border-radius:16px;background:rgba(18,18,18,.96);box-shadow:0 0 0 1px rgb(40,40,40),0 18px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;animation:msPickIn .28s cubic-bezier(.16,1,.3,1) both}
+.ms-pick__list{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;max-height:264px;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain;list-style:none;border-radius:16px;background:rgba(18,18,18,.96);box-shadow:0 0 0 1px rgb(40,40,40),0 18px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%);animation:msPickIn .28s cubic-bezier(.16,1,.3,1) both}
 @keyframes msPickIn{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
 .ms-pick__list li{margin:0;padding:10px 14px;border-radius:10px;font-family:var(--font);font-size:15px;font-weight:400;line-height:1.3;color:rgba(255,255,255,.86);cursor:pointer}
 .ms-pick__list li.is-active{background:rgba(255,255,255,.08);color:#fff}
