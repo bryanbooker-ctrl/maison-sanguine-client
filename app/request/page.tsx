@@ -268,6 +268,7 @@ export default function RequestPage() {
   const [codeErr, setCodeErr] = useState('')
   const [checking, setChecking] = useState(false)
   const [resent, setResent] = useState(false)
+  const [vcOn, setVcOn] = useState(false)
   const [countries] = useState(countryNames)
 
   useEffect(() => {
@@ -377,7 +378,11 @@ export default function RequestPage() {
     })
     const data = await res.json().catch(() => ({}))
     setLoading(false)
-    if (res.ok && data.verify) { setVerify(data.email || f.email.trim()); setCode(''); setCodeErr(''); setResent(false); toTop(); return }
+    if (res.ok && data.verify) {
+      if (!verify) { setCode(''); setCodeErr(''); setResent(false); requestAnimationFrame(() => requestAnimationFrame(() => setVcOn(true))) }
+      setVerify(data.email || f.email.trim())
+      return
+    }
     if (res.ok) { setDone(true); toTop(); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
@@ -393,9 +398,18 @@ export default function RequestPage() {
     })
     const data = await res.json().catch(() => ({}))
     setChecking(false)
-    if (res.ok) { setDone(true); toTop(); return }
+    if (res.ok) {
+      setVcOn(false)
+      window.setTimeout(() => { setVerify(''); setDone(true); toTop() }, 450)
+      return
+    }
     setCode('')
     setCodeErr((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
+  }
+
+  const closeCode = () => {
+    setVcOn(false)
+    window.setTimeout(() => { setVerify(''); setCode(''); setCodeErr('') }, 450)
   }
 
   const resend = async () => {
@@ -413,6 +427,7 @@ export default function RequestPage() {
 
   if (done) return (
     <main>
+      <AuthSplit image="/request/form.jpg">
       <section className="ms-sign ms-sign--dark ms-req ms-fade">
         <h1 className="ms-sign__title">
           <span>Request</span>
@@ -434,13 +449,16 @@ export default function RequestPage() {
           Return to the Season
         </button>
       </section>
+      </AuthSplit>
     </main>
   )
 
-  if (verify) return (
-    <main>
-      <section className="ms-sign ms-sign--dark ms-req ms-fade">
-        <button type="button" className="ms-req__back" onClick={() => { setVerify(''); setCode(''); setCodeErr('') }}>Back</button>
+  const codeView = !verify ? null : (
+    <div className={'ms-vc' + (vcOn ? ' is-on' : '')} role="dialog" aria-modal="true" aria-label="Verify your email">
+      <button type="button" className="ms-vc__x" aria-label="Close" onClick={closeCode}>
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
+      </button>
+      <section className="ms-sign ms-sign--dark ms-req ms-vc__in">
         <h1 className="ms-sign__title">
           <span>Verify</span>
           <span className="ms-it">your email</span>
@@ -462,7 +480,7 @@ export default function RequestPage() {
           {resent && !error ? <span> A new code has been sent.</span> : null}
         </p>
       </section>
-    </main>
+    </div>
   )
 
   const gated = !birthYear && ((side === 'new' && !authed) || ageAsk)
@@ -676,6 +694,7 @@ export default function RequestPage() {
         </section>
         </AuthSplit>
       </div>
+      {codeView}
     </main>
   )
 }

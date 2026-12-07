@@ -79,3 +79,13 @@ html body section.ms-sign p.ms-code__again span{color:var(--fg)}
 .ms-req{--ms-ring:radial-gradient(60px 40px at 6% 0,rgba(120,190,255,.75),rgba(120,190,255,0) 70%),radial-gradient(70px 40px at 96% 100%,rgba(255,170,90,.7),rgba(255,170,90,0) 70%),radial-gradient(50px 30px at 62% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(120deg,#f4f4f6 0,#8d8d93 14%,#fdfdfe 27%,#55555b 44%,#e6e6ea 58%,#76767c 74%,#fbfbfd 88%,#a4a4aa 100%)}
 html body section.ms-sign button.ms-split__link{display:inline;margin:0;padding:0;border:0;background:none;font-family:var(--font);font-size:inherit;font-weight:500;color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;-webkit-appearance:none;appearance:none}
 html body section.ms-sign button.ms-split__link[disabled]{opacity:.5;cursor:default}
+.ms-vc{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow-y:auto;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(20px) saturate(130%);backdrop-filter:blur(20px) saturate(130%);opacity:0;transition:opacity .45s ease}
+.ms-vc.is-on{opacity:1;transition:opacity .6s ease}
+html body .ms-vc section.ms-vc__in{width:100%;max-width:720px;min-height:0;padding:96px 24px 64px!important;background:transparent!important;transform:translate3d(0,14px,0);transition:transform .45s cubic-bezier(.4,0,1,1)}
+html body .ms-vc.is-on section.ms-vc__in{transform:none;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+html body .ms-vc button.ms-vc__x{position:fixed;top:24px;right:28px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box;color:#fff;cursor:pointer;transition:filter .25s ease}
+html body .ms-vc button.ms-vc__x:hover,html body .ms-vc button.ms-vc__x:focus-visible{filter:brightness(1.18);outline:none}
+.ms-vc__x svg{width:14px;height:14px}
+.ms-vc{--ms-ring:radial-gradient(60px 40px at 6% 0,rgba(120,190,255,.75),rgba(120,190,255,0) 70%),radial-gradient(70px 40px at 96% 100%,rgba(255,170,90,.7),rgba(255,170,90,0) 70%),radial-gradient(50px 30px at 62% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(120deg,#f4f4f6 0,#8d8d93 14%,#fdfdfe 27%,#55555b 44%,#e6e6ea 58%,#76767c 74%,#fbfbfd 88%,#a4a4aa 100%)}
+@media (max-width:767px){html body .ms-vc button.ms-vc__x{top:calc(env(safe-area-inset-top,0px) + 14px);right:16px}}
+@media (prefers-reduced-motion:reduce){.ms-vc,html body .ms-vc section.ms-vc__in{transition:none}}
