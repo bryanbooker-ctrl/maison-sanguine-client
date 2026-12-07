@@ -383,7 +383,7 @@ export default function RequestPage() {
       setVerify(data.email || f.email.trim())
       return
     }
-    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1900); return }
+    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1500); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
@@ -400,7 +400,7 @@ export default function RequestPage() {
     setChecking(false)
     if (res.ok) {
       setVcOn(false)
-      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1900) }, 450)
+      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1500) }, 450)
       return
     }
     setCode('')
@@ -518,14 +518,13 @@ export default function RequestPage() {
         <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 && !done ? termsDoc : null}>
         <section className="ms-sign ms-sign--dark ms-req">
           {done ? (
-            <div key="done" className="ms-req__step is-fwd ms-done" role="status" aria-live="polite">
-              {!doneText ? (
-                <div key="icon" className="ms-done__icon" aria-label="Request received">
+            <div key="done" className={'ms-done' + (doneText ? ' is-up' : '')} role="status" aria-live="polite">
+              <div className="ms-done__g">
+                <div className="ms-done__icon" aria-label="Request received">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </div>
-              ) : (
-                <p key="text" className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
-              )}
+                <p className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
+              </div>
             </div>
           ) : (
           <>
