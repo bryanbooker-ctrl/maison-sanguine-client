@@ -50,3 +50,7 @@ html body section.ms-sign .ms-req__ed p{margin:12px 0 0!important;padding:0!impo
   .ms-req__step,.ms-req__more{animation:none}
   .ms-req__bar i,.ms-req__tb,.ms-req__tb > div{transition:none}
 }
+html body section.ms-sign.ms-req button.ms-sign__btn{height:60px;border:1px solid transparent!important;border-radius:999px!important;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box!important;color:#fff!important;font-family:var(--font,inherit)!important;font-size:14px!important;font-weight:500!important;transition:filter .25s ease}
+html body section.ms-sign.ms-req button.ms-sign__btn:hover:not([disabled]),html body section.ms-sign.ms-req button.ms-sign__btn:focus-visible{background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#fff,#fff)) border-box!important;color:#fff!important;filter:brightness(1.18);outline:none}
+@media (min-width:768px){html body section.ms-sign.ms-req button.ms-sign__btn{height:60px}}
+@media (max-width:767px){html body section.ms-sign.ms-req button.ms-sign__btn{height:56px}}
