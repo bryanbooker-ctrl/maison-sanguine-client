@@ -65,8 +65,8 @@ export const NIGHT_ACCESS: Record<NightKey, NightAccessData> = {
 
 export const NIGHT_ACCESS_COPY = {
   request: 'Request Access',
-  member: 'MS Member',
-  guest: 'Not yet a member',
+  member: 'Continue with My MS',
+  guest: 'Request Access',
   access: 'Access',
   includes: 'This Night Includes',
   close: 'Close',
