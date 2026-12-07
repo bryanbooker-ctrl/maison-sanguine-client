@@ -66,3 +66,16 @@ html body section.ms-sign .ms-pick .ms-sign__input.is-empty{color:var(--mute)!im
 .ms-pick__list li.is-sel{color:#fff;font-weight:500}
 .ms-pick__list li.is-none{color:var(--mute);cursor:default}
 @media (prefers-reduced-motion:reduce){.ms-pick__list{animation:none}}
+.ms-fade{animation:msFade .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes msFade{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.ms-code__boxes{display:flex;gap:clamp(8px,1vw,14px)}
+html body section.ms-sign input.ms-code__d{flex:1 1 0;min-width:0;max-width:72px;height:clamp(60px,5vw,80px);margin:0;padding:0;border:1px solid transparent;border-radius:14px;background:linear-gradient(#000,#000) padding-box,var(--ms-ring,linear-gradient(#5c5c5c,#5c5c5c)) border-box;color:#fff;font-family:var(--font);font-size:clamp(24px,2vw,32px);font-weight:300;text-align:center;caret-color:#fff;outline:none;transition:filter .25s ease}
+html body section.ms-sign input.ms-code__d:focus{filter:brightness(1.25)}
+html body section.ms-sign input.ms-code__d:disabled{opacity:.5}
+html body section.ms-sign p.ms-code__again{margin:28px 0 0!important;padding:0!important;font-family:var(--font)!important;font-size:15px!important;font-weight:300!important;line-height:1.5!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important}
+html body section.ms-sign p.ms-code__again button.ms-split__link{font-size:15px}
+html body section.ms-sign p.ms-code__again span{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.ms-fade{animation:none}}
+.ms-req{--ms-ring:radial-gradient(60px 40px at 6% 0,rgba(120,190,255,.75),rgba(120,190,255,0) 70%),radial-gradient(70px 40px at 96% 100%,rgba(255,170,90,.7),rgba(255,170,90,0) 70%),radial-gradient(50px 30px at 62% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(120deg,#f4f4f6 0,#8d8d93 14%,#fdfdfe 27%,#55555b 44%,#e6e6ea 58%,#76767c 74%,#fbfbfd 88%,#a4a4aa 100%)}
+html body section.ms-sign button.ms-split__link{display:inline;margin:0;padding:0;border:0;background:none;font-family:var(--font);font-size:inherit;font-weight:500;color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;-webkit-appearance:none;appearance:none}
+html body section.ms-sign button.ms-split__link[disabled]{opacity:.5;cursor:default}

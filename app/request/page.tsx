@@ -22,6 +22,11 @@ const ERRORS: Record<string, string> = {
   exists: 'An MS Account already exists with this email. Please log in from the Members side.',
   email: 'Please enter a valid email address.',
   password: 'Please choose a password of at least 8 characters.',
+  code: 'This code is not valid. Please check it and try again.',
+  expired: 'This code has expired. Please request a new one.',
+  locked: 'Too many attempts. Please request a new code.',
+  wait: 'Please wait a few seconds before requesting a new code.',
+  send: 'The code could not be sent. Please try again.',
 }
 
 const REQUIREMENTS = [
@@ -53,6 +58,43 @@ function eventPage() {
 function toTop() {
   window.scrollTo({ top: 0 })
   document.querySelector('.ms-auth__main')?.scrollTo({ top: 0 })
+}
+
+function CodeBoxes({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  const refs = useRef<(HTMLInputElement | null)[]>([])
+  useEffect(() => { refs.current[0]?.focus() }, [])
+  const put = (i: number, raw: string) => {
+    const digits = raw.replace(/\D/g, '')
+    const arr = value.padEnd(6, ' ').split('')
+    if (digits.length > 1) {
+      digits.slice(0, 6 - i).split('').forEach((c, k) => { arr[i + k] = c })
+      onChange(arr.join('').replace(/\s/g, '').slice(0, 6))
+      refs.current[Math.min(i + digits.length, 5)]?.focus()
+      return
+    }
+    arr[i] = digits || ' '
+    onChange(arr.join('').trimEnd().replace(/ /g, ''))
+    if (digits && i < 5) refs.current[i + 1]?.focus()
+  }
+  return (
+    <div className="ms-code__boxes">
+      {Array.from({ length: 6 }, (_, i) => (
+        <input
+          key={i}
+          ref={el => { refs.current[i] = el }}
+          className="ms-code__d"
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          aria-label={`Code digit ${i + 1}`}
+          maxLength={6}
+          disabled={disabled}
+          value={value[i] || ''}
+          onChange={e => put(i, e.target.value)}
+          onKeyDown={e => { if (e.key === 'Backspace' && !value[i] && i > 0) refs.current[i - 1]?.focus() }}
+        />
+      ))}
+    </div>
+  )
 }
 
 function AgeGate({ onPass, kind }: { onPass: (year: number) => void; kind: Kind }) {
@@ -221,6 +263,11 @@ export default function RequestPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
+  const [verify, setVerify] = useState('')
+  const [code, setCode] = useState('')
+  const [codeErr, setCodeErr] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [resent, setResent] = useState(false)
   const [countries] = useState(countryNames)
 
   useEffect(() => {
@@ -330,9 +377,32 @@ export default function RequestPage() {
     })
     const data = await res.json().catch(() => ({}))
     setLoading(false)
+    if (res.ok && data.verify) { setVerify(data.email || f.email.trim()); setCode(''); setCodeErr(''); setResent(false); toTop(); return }
     if (res.ok) { setDone(true); toTop(); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
+  }
+
+  const confirm = async (value: string) => {
+    if (value.length !== 6 || checking) return
+    setChecking(true)
+    setCodeErr('')
+    const res = await fetch('/api/admissions/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: verify, code: value }),
+    })
+    const data = await res.json().catch(() => ({}))
+    setChecking(false)
+    if (res.ok) { setDone(true); toTop(); return }
+    setCode('')
+    setCodeErr((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
+  }
+
+  const resend = async () => {
+    setCodeErr('')
+    setResent(false)
+    await send(birthYear)
+    setResent(true)
   }
 
   const selected = editions.find(e => e.slug === f.edition)
@@ -343,8 +413,7 @@ export default function RequestPage() {
 
   if (done) return (
     <main>
-      <AuthSplit image="/request/form.jpg">
-      <section className="ms-sign ms-sign--dark ms-req">
+      <section className="ms-sign ms-sign--dark ms-req ms-fade">
         <h1 className="ms-sign__title">
           <span>Request</span>
           <span className="ms-it">received</span>
@@ -365,7 +434,34 @@ export default function RequestPage() {
           Return to the Season
         </button>
       </section>
-      </AuthSplit>
+    </main>
+  )
+
+  if (verify) return (
+    <main>
+      <section className="ms-sign ms-sign--dark ms-req ms-fade">
+        <button type="button" className="ms-req__back" onClick={() => { setVerify(''); setCode(''); setCodeErr('') }}>Back</button>
+        <h1 className="ms-sign__title">
+          <span>Verify</span>
+          <span className="ms-it">your email</span>
+        </h1>
+        <div className="ms-sign__intro">
+          A six-digit code has been sent to <strong>{verify}</strong>. Enter it below to submit your Access Request. The code expires in 15 minutes.
+        </div>
+        <form className="ms-sign__form" onSubmit={e => { e.preventDefault(); confirm(code) }} noValidate>
+          <CodeBoxes value={code} disabled={checking} onChange={v => { setCode(v); setCodeErr(''); if (v.length === 6) confirm(v) }} />
+          {codeErr && <p className="ms-sign__err ms-sign__err--send" role="alert">{codeErr}</p>}
+          {error && <p className="ms-sign__err ms-sign__err--send" role="alert">{error}</p>}
+          <button className="ms-sign__btn" type="submit" disabled={checking || code.length !== 6}>
+            {checking ? 'Verifying' : 'Confirm'}
+          </button>
+        </form>
+        <p className="ms-code__again">
+          Did not receive it?{' '}
+          <button type="button" className="ms-split__link" onClick={resend} disabled={loading}>{loading ? 'Sending' : 'Send a new code'}</button>
+          {resent && !error ? <span> A new code has been sent.</span> : null}
+        </p>
+      </section>
     </main>
   )
 

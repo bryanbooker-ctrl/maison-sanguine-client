@@ -94,6 +94,15 @@ export const emails = {
       fr ? FOOT_FR : FOOT_EN
     )
   },
+  accessCode(code: string, firstName: string) {
+    const box = `<div style="margin:8px 0 26px;font-size:38px;line-height:1;font-weight:200;letter-spacing:.32em;color:#ffffff;">${esc(code)}</div>`
+    return layout(
+      ['Your', 'code'],
+      [firstName ? `Dear ${esc(firstName)},` : 'Hello,', 'Here is your verification code to submit your Access Request to Maison Sanguine:'],
+      undefined,
+      box + `<p style="margin:0 0 18px;font-size:15px;line-height:1.5;font-weight:300;color:#ffffff;">This code expires 15 minutes after it was sent.</p><p style="margin:0;font-size:13px;line-height:1.5;font-weight:300;color:rgba(255,255,255,.55);">If you did not request this code, you can ignore this message. Please do not share this code with anyone.</p>`
+    )
+  },
   trackCode(code: string, lang = 'en') {
     const fr = lang === 'fr'
     const box = `<div style="margin:8px 0 26px;font-size:38px;line-height:1;font-weight:200;letter-spacing:.32em;color:#ffffff;">${esc(code)}</div>`
