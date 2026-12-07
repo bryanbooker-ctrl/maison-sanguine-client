@@ -36,6 +36,8 @@ export default async function NightAccess({ night }: { night: NightKey }) {
         close: tr(C.close),
         previous: tr(C.previous),
         next: tr(C.next),
+        member: tr(C.member),
+        guest: tr(C.guest),
       }}
     />
   )

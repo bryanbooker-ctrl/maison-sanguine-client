@@ -64,7 +64,7 @@ type Props = {
   rows: Row[]
   cover: string
   href: string
-  labels: { request: string; access: string; includes: string; close: string; previous: string; next: string }
+  labels: { request: string; access: string; includes: string; close: string; previous: string; next: string; member: string; guest: string }
 }
 
 export default function NightAccessClient(p: Props) {
@@ -83,10 +83,19 @@ export default function NightAccessClient(p: Props) {
   const bds = useRef<(HTMLDivElement | null)[]>([])
   const anim = useRef<{ finish: () => void } | null>(null)
 
+  const [pick, setPick] = useState(false)
+  const pickRef = useRef(false)
+  const choose = useCallback((v: boolean) => {
+    pickRef.current = v
+    setPick(v)
+  }, [])
+
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
     anim.current?.finish()
     setSel(0)
+    pickRef.current = false
+    setPick(false)
     setGi(0)
     setImg(true)
     rows.current.forEach(r =>
@@ -136,6 +145,11 @@ export default function NightAccessClient(p: Props) {
     const focus = window.setTimeout(() => root.current?.focus({ preventScroll: true }), 80)
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (pickRef.current) {
+          pickRef.current = false
+          setPick(false)
+          return
+        }
         hide()
         return
       }
@@ -294,10 +308,27 @@ export default function NightAccessClient(p: Props) {
             )
           })}
         </div>
-        <div className="ms-na__foot">
-          <a className="ms-na__cta" href={p.href}>
-            {p.labels.request}
-          </a>
+        <div className={'ms-na__dim' + (pick ? ' is-on' : '')} onClick={() => choose(false)} aria-hidden="true" />
+        <div className={'ms-na__foot' + (pick ? ' is-pick' : '')}>
+          <div className="ms-na__ctaw">
+            <div className="ms-na__opts" aria-hidden={!pick}>
+              {([['member', p.labels.member], ['new', p.labels.guest]] as const).map(([k, label]) => (
+                <a key={k} className="ms-na__opt" href={p.href + (p.href.includes('?') ? '&' : '?') + 'as=' + k} tabIndex={pick ? 0 : -1}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/ms-27.png" alt="" draggable={false} />
+                  <i />
+                  <span>{label}</span>
+                  <svg className="ms-na__oa" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" /></svg>
+                </a>
+              ))}
+            </div>
+            <button type="button" className="ms-na__cta" aria-expanded={pick} aria-label={pick ? p.labels.close : p.labels.request} onClick={() => choose(!pick)}>
+              <span className="ms-na__ctl">{p.labels.request}</span>
+              <svg className="ms-na__ctx" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M2 2l10 10M12 2L2 12" />
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
       <div className="ms-na__stage" onClick={hide}>

@@ -120,9 +120,7 @@ function AgeGate({ onPass, kind }: { onPass: (year: number) => void; kind: Kind 
   )
 }
 
-type Side = '' | 'member' | 'new'
-
-const SIDES = ['member', 'new'] as const
+type Side = 'member' | 'new'
 
 export default function RequestPage() {
   const supabase = createClient()
@@ -136,16 +134,13 @@ export default function RequestPage() {
   })
   const [birthYear, setBirthYear] = useState<number | null>(null)
   const [authed, setAuthed] = useState(false)
-  const [side, setSide] = useState<Side>('')
-  const [open, setOpen] = useState(false)
-  const [img, setImg] = useState({ member: true, new: true })
+  const [side, setSide] = useState<Side>('new')
   const [login, setLogin] = useState({ email: '', password: '' })
   const [loginErr, setLoginErr] = useState('')
   const [loggingIn, setLoggingIn] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState('')
-  const timer = useRef<number | null>(null)
 
   useEffect(() => {
     const load = async () => {
@@ -154,7 +149,9 @@ export default function RequestPage() {
         user ? supabase.from('profiles').select('*').eq('id', user.id).single() : Promise.resolve({ data: null }),
         supabase.from('editions').select('*').eq('is_open', true).order('sort', { ascending: true }),
       ])
-      const wanted = new URLSearchParams(window.location.search).get('edition') || ''
+      const qs = new URLSearchParams(window.location.search)
+      const wanted = qs.get('edition') || ''
+      setSide(qs.get('as') === 'member' ? 'member' : 'new')
       const all = (eds || []) as Edition[]
       const k: Kind = all.find(e => e.slug === wanted)?.kind === 'masterclass' || wanted.startsWith('mc-') ? 'masterclass' : 'night'
       const list = all.filter(e => (e.kind === 'masterclass' ? 'masterclass' : 'night') === k)
@@ -176,24 +173,13 @@ export default function RequestPage() {
       setReady(true)
     }
     load()
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current)
-    }
   }, [])
 
-  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
   const go = (s: Side) => {
-    if (timer.current) window.clearTimeout(timer.current)
     setError('')
     setLoginErr('')
-    setOpen(false)
     setSide(s)
-    if (!s) { window.scrollTo({ top: 0 }); return }
-    timer.current = window.setTimeout(() => {
-      setOpen(true)
-      window.scrollTo({ top: 0 })
-    }, reduce() ? 0 : 820)
+    window.scrollTo({ top: 0 })
   }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -266,11 +252,8 @@ export default function RequestPage() {
 
   if (!ready) return <main className="ms-acc" aria-busy="true" />
 
-  const backBtn = side ? <button type="button" className="ms-split__back" onClick={() => go('')}>Back</button> : null
-
   const loginView = (
     <section className="ms-sign ms-sign--dark">
-      {backBtn}
       <h1 className="ms-sign__title">
         <span>MS</span>
         <span className="ms-it">Members</span>
@@ -299,7 +282,6 @@ export default function RequestPage() {
 
   const formView = (
     <section className="ms-sign ms-sign--dark">
-      {backBtn}
       {mc ? (
         <h1 className="ms-sign__title">
           <span>Book</span>
@@ -435,54 +417,12 @@ export default function RequestPage() {
     </section>
   )
 
-  if (authed && !side) return (
-    <main>
-      {!birthYear && <AgeGate onPass={setBirthYear} kind={kind} />}
-      <div className={birthYear ? '' : 'ms-split-gated'} aria-hidden={!birthYear}>{formView}</div>
-    </main>
-  )
-
-  const CAP = {
-    member: {
-      t: ['MS', 'Members'],
-      d: 'Already a member of the House? Log in to your MS Account to request your invitation.',
-      go: 'Log in',
-    },
-    new: {
-      t: mc ? ['Book', 'a masterclass'] : ['Request', 'access'],
-      d: mc ? 'New to Maison Sanguine? Book your place, our team will confirm it personally.' : 'New to Maison Sanguine? Submit your request, the House reviews each one personally.',
-      go: mc ? 'Book' : 'Request access',
-    },
-  }
-
   return (
     <main>
       {!birthYear && <AgeGate onPass={setBirthYear} kind={kind} />}
-      <section
-        className={'ms-split' + (side ? ' is-' + side : ' is-idle') + (open ? ' is-open' : '')}
-        aria-hidden={!birthYear}
-      >
-        {SIDES.map(k => {
-          const on = side === k
-          const c = CAP[k]
-          return (
-            <div key={k} className={'ms-split__p ms-split__p--' + k + (on ? ' is-on' : '')}>
-              <div className="ms-split__bg">
-                {img[k] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={k === 'member' ? '/request/members.jpg' : '/request/access.jpg'} alt="" draggable={false} onError={() => setImg(s => ({ ...s, [k]: false }))} />
-                )}
-              </div>
-              <div className="ms-split__shade" />
-              {open && on ? (
-                <div className="ms-split__body">{k === 'member' && !authed ? loginView : formView}</div>
-              ) : (
-                <button type="button" className="ms-split__cap" aria-label={c.go} tabIndex={side ? -1 : 0} onClick={() => { if (!side) go(k) }} />
-              )}
-            </div>
-          )
-        })}
-      </section>
+      <div className={birthYear ? '' : 'ms-split-gated'} aria-hidden={!birthYear}>
+        {side === 'member' && !authed ? loginView : formView}
+      </div>
     </main>
   )
 }
