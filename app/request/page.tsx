@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './request.css'
 import { createClient } from '@/lib/supabase'
+import { NIGHT_ACCESS } from '@/app/site/night-access'
 
 type Edition = { slug: string; name: string; edition_date: string | null; is_open: boolean; kind?: string | null }
 type Kind = 'night' | 'masterclass'
@@ -122,15 +123,84 @@ function AgeGate({ onPass, kind }: { onPass: (year: number) => void; kind: Kind 
 
 type Side = 'member' | 'new'
 
+const COUNTRY_CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ')
+
+function countryNames() {
+  try {
+    const d = new Intl.DisplayNames(['en'], { type: 'region' })
+    return COUNTRY_CODES.map(c => d.of(c) || c).sort((a, b) => a.localeCompare(b))
+  } catch {
+    return COUNTRY_CODES
+  }
+}
+
+const ACTIVITIES = [
+  'Art & Culture', 'Fashion & Luxury', 'Music & Entertainment', 'Film & Media', 'Design & Architecture',
+  'Business & Entrepreneurship', 'Finance & Investment', 'Technology & Innovation', 'Hospitality & Lifestyle',
+  'Real Estate', 'Sports', 'Law & Consulting', 'Science & Healthcare', 'Other', 'Prefer not to say',
+]
+
+const MAX_GUESTS = 3
+
+const TERMS = [
+  {
+    t: 'Admission Policy',
+    p: [
+      'Each Access Request is reviewed individually by the Maison. Admission depends on the capacity of each edition, the authenticity of the request and the respect of the rules of the House. It is never guaranteed and is confirmed only by email.',
+      'Invitations are personal and non-transferable. A valid government-issued photo ID will be required to confirm a reservation and at the entrance.',
+    ],
+  },
+  {
+    t: 'Code of Conduct',
+    p: [
+      'Maison Sanguine nights rest on respect, discretion and elegance. Every guest is expected to treat other guests, artists and teams with courtesy.',
+      'Any behaviour contrary to these principles may lead to the guest being asked to leave, without refund, and to the end of any future admission.',
+    ],
+  },
+  {
+    t: 'Dress Code',
+    p: [
+      'An elegant evening attire is expected at every night. The dress code of each edition is communicated with the admission confirmation. The Maison may refuse entry to any guest whose attire does not match it.',
+    ],
+  },
+  {
+    t: 'Booking & Cancellation Policy',
+    p: [
+      'A reservation is confirmed only after admission and full payment from your MS Account. The cancellation conditions of each edition are specified at the time of booking.',
+    ],
+    link: { label: 'Read the events terms and conditions', href: '/legal/events-terms-and-conditions' },
+  },
+  {
+    t: 'Privacy Policy',
+    p: [
+      'The information you share is used only to review your request, organise your admission and contact you about it. It is never sold and is kept for the time required by this purpose.',
+    ],
+    link: { label: 'Read the privacy notice', href: '/legal/privacy-notice' },
+  },
+]
+
+const STEPS: { t: [string, string]; lead: string }[] = [
+  { t: ['Personal', 'information'], lead: 'Tell us who you are. Your email address will be used for every exchange with the Maison.' },
+  { t: ['Nationality &', 'residence'], lead: 'Where you live helps the Maison organise its services around you.' },
+  { t: ['Field of', 'activity'], lead: 'Share the field you work in.' },
+  { t: ['Your', 'Instagram'], lead: 'This question is optional.' },
+  { t: ['Website or', 'portfolio'], lead: 'This question is optional.' },
+  { t: ['Your', 'attendance'], lead: 'Let us know if you will be joined by guests for this night.' },
+  { t: ['Terms &', 'conditions'], lead: 'Please read the conditions of the Maison before submitting your request.' },
+]
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export default function RequestPage() {
   const supabase = createClient()
   const [ready, setReady] = useState(false)
   const [editions, setEditions] = useState<Edition[]>([])
   const [kind, setKind] = useState<Kind>('night')
+  const [preset, setPreset] = useState(false)
   const [f, setF] = useState({
-    edition: '', first_name: '', last_name: '', email: '', password: '', phone: '', city: '', country: '',
-    activity: '', instagram: '', website: '', places: '1', companion_name: '',
-    partner_consent: false, consent: false,
+    edition: '', first_name: '', last_name: '', email: '', nationality: '', country: '', activity: '',
+    instagram: '', website: '', guests: '' as '' | 'no' | 'yes', count: 1, names: ['', '', ''],
+    c_admission: false, c_booking: false, c_review: false, partner_consent: false, marketing: false,
   })
   const [birthYear, setBirthYear] = useState<number | null>(null)
   const [ageAsk, setAgeAsk] = useState(false)
@@ -139,9 +209,13 @@ export default function RequestPage() {
   const [login, setLogin] = useState({ email: '', password: '' })
   const [loginErr, setLoginErr] = useState('')
   const [loggingIn, setLoggingIn] = useState(false)
+  const [step, setStep] = useState(0)
+  const [dir, setDir] = useState(1)
+  const [openTerm, setOpenTerm] = useState(-1)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [done, setDone] = useState('')
+  const [done, setDone] = useState(false)
+  const [countries] = useState(countryNames)
 
   useEffect(() => {
     const load = async () => {
@@ -156,15 +230,17 @@ export default function RequestPage() {
       const all = (eds || []) as Edition[]
       const k: Kind = all.find(e => e.slug === wanted)?.kind === 'masterclass' || wanted.startsWith('mc-') ? 'masterclass' : 'night'
       const list = all.filter(e => (e.kind === 'masterclass' ? 'masterclass' : 'night') === k)
+      const has = list.some(e => e.slug === wanted)
       setKind(k)
       setEditions(list)
+      setPreset(has)
       setF(s => ({
         ...s,
-        edition: list.some(e => e.slug === wanted) ? wanted : '',
+        edition: has ? wanted : '',
         first_name: p?.first_name || user?.user_metadata?.first_name || '',
         last_name: p?.last_name || user?.user_metadata?.last_name || '',
         email: user?.email || '',
-        phone: p?.phone || '',
+        country: p?.country || '',
       }))
       setAuthed(!!user)
       try {
@@ -176,15 +252,17 @@ export default function RequestPage() {
     load()
   }, [])
 
-  const go = (s: Side) => {
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setError('')
-    setLoginErr('')
-    setSide(s)
-    window.scrollTo({ top: 0 })
+    setF(s => ({ ...s, [k]: v }))
   }
 
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setF(s => ({ ...s, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }))
+  const goStep = (n: number) => {
+    setError('')
+    setDir(n > step ? 1 : -1)
+    setStep(n)
+    window.scrollTo({ top: 0 })
+  }
 
   const doLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -200,227 +278,87 @@ export default function RequestPage() {
       first_name: p?.first_name || u.user_metadata?.first_name || s.first_name,
       last_name: p?.last_name || u.user_metadata?.last_name || s.last_name,
       email: u.email || '',
-      phone: p?.phone || s.phone,
+      country: p?.country || s.country,
     }))
     setAuthed(true)
     setLoggingIn(false)
     window.scrollTo({ top: 0 })
   }
 
-  const guest = !authed
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    if (!f.edition || !f.first_name || !f.last_name || !f.phone || !f.city || !f.country || !f.activity || (f.places === '2' && !f.companion_name) || (guest && (!f.email || !f.password))) {
-      setError(ERRORS.missing); return
+  const check = (n: number) => {
+    if (n === 0) {
+      if (!f.edition || !f.first_name.trim() || !f.last_name.trim() || !f.email.trim()) return ERRORS.missing
+      if (!EMAIL_RE.test(f.email.trim())) return ERRORS.email
     }
-    if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) { setError(ERRORS.email); return }
-    if (guest && f.password.length < 8) { setError(ERRORS.password); return }
-    if (!f.consent) { setError('Please accept the processing of your information to send your request.'); return }
-    send(birthYear)
+    if (n === 1 && !f.country) return 'Please select your country of residence.'
+    if (n === 2 && !f.activity) return 'Please select your field of activity.'
+    if (n === 5) {
+      if (!f.guests) return 'Please let us know if you will be accompanied.'
+      if (f.guests === 'yes' && f.names.slice(0, f.count).some(x => !x.trim())) return 'Please enter the full name of each guest.'
+    }
+    if (n === 6 && (!f.c_admission || !f.c_booking || !f.c_review)) return 'Please accept the conditions to submit your request.'
+    return ''
+  }
+
+  const next = (e: React.FormEvent) => {
+    e.preventDefault()
+    const err = check(step)
+    if (err) { setError(err); return }
+    if (step < STEPS.length - 1) goStep(step + 1)
+    else send(birthYear)
   }
 
   const send = async (year: number | null) => {
     setLoading(true)
-    const { password, ...rest } = f
+    setError('')
+    const guests = f.guests === 'yes' ? f.count : 0
     const res = await fetch('/api/admissions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...rest, birth_year: year, ...(guest ? { email: f.email.trim(), password } : {}) }),
+      body: JSON.stringify({
+        edition: f.edition, first_name: f.first_name, last_name: f.last_name, email: f.email.trim(),
+        nationality: f.nationality, country: f.country, activity: f.activity, instagram: f.instagram, website: f.website,
+        places: guests + 1, guests: f.names.slice(0, guests).map(x => x.trim()),
+        partner_consent: f.partner_consent, marketing_consent: f.marketing,
+        consent: f.c_admission && f.c_booking && f.c_review, birth_year: year,
+      }),
     })
     const data = await res.json().catch(() => ({}))
-    if (res.ok && guest) await supabase.auth.signInWithPassword({ email: f.email.trim(), password }).catch(() => null)
     setLoading(false)
-    if (res.ok) { setDone(data.edition || ''); window.scrollTo({ top: 0 }) }
-    else if (data.error === 'birth') setAgeAsk(true)
-    else setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
+    if (res.ok) { setDone(true); window.scrollTo({ top: 0 }); return }
+    if (data.error === 'birth') { setAgeAsk(true); return }
+    setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
 
   const selected = editions.find(e => e.slug === f.edition)
+  const night = Object.values(NIGHT_ACCESS).find(n => n.slug === f.edition)
   const mc = kind === 'masterclass'
+
+  if (!ready) return <main className="ms-acc" aria-busy="true" />
 
   if (done) return (
     <main>
-      <section className="ms-sign ms-sign--dark">
+      <section className="ms-sign ms-sign--dark ms-req">
         <h1 className="ms-sign__title">
           <span>Request</span>
           <span className="ms-it">received</span>
         </h1>
         <div className="ms-sign__intro">
-          {mc
-            ? <>Thank you for booking {done}. Our team will confirm your booking by email, and you will then be able to complete your payment from your MS Account.</>
-            : <>Thank you for your interest in {done}. Our selection committee will review your request and come back to you personally by email. You can follow your request at any time from your MS Account.</>}
+          Thank you for your interest in Maison Sanguine. Your access request will be reviewed by the Maison. You will be notified by email once a decision has been made.
         </div>
-        <button className="ms-sign__btn" type="button" onClick={() => { window.location.href = '/dashboard?tab=experiences' }}>My MS Account</button>
+        {night ? (
+          <div className="ms-req__ed">
+            <div>{night.edition}</div>
+            <div className="ms-req__it">{night.place}</div>
+            <p>{night.date}</p>
+          </div>
+        ) : selected ? (
+          <div className="ms-req__ed"><div>{selected.name}</div></div>
+        ) : null}
+        <button className="ms-sign__btn" type="button" onClick={() => { window.location.href = mc ? '/masterclasses' : '/night-collection' }}>
+          Return to the Season
+        </button>
       </section>
     </main>
-  )
-
-  if (!ready) return <main className="ms-acc" aria-busy="true" />
-
-  const loginView = (
-    <section className="ms-sign ms-sign--dark">
-      <h1 className="ms-sign__title">
-        <span>MS</span>
-        <span className="ms-it">Members</span>
-      </h1>
-      <div className="ms-sign__intro">
-        Log in to your MS Account to continue your request. Your details will be completed for you, and you can follow your request at any time from your account.
-      </div>
-      <div className="ms-sign__acc">
-        <span>New to Maison Sanguine?</span>
-        <button type="button" className="ms-split__link" onClick={() => go('new')}>{mc ? 'Book a masterclass' : 'Request access'}</button>
-      </div>
-      <form className="ms-sign__form" onSubmit={doLogin} noValidate>
-        <div className="ms-sign__field">
-          <label className="ms-sign__label" htmlFor="l-em">Email *</label>
-          <input className="ms-sign__input" id="l-em" type="email" autoComplete="email" value={login.email} onChange={e => setLogin(s => ({ ...s, email: e.target.value }))} />
-        </div>
-        <div className={`ms-sign__field${loginErr ? ' is-err' : ''}`}>
-          <label className="ms-sign__label" htmlFor="l-pw">Password *</label>
-          <input className="ms-sign__input" id="l-pw" type="password" autoComplete="current-password" value={login.password} onChange={e => setLogin(s => ({ ...s, password: e.target.value }))} />
-          {loginErr && <p className="ms-sign__err" role="alert">{loginErr}</p>}
-        </div>
-        <button className="ms-sign__btn" type="submit" disabled={loggingIn}>{loggingIn ? 'Signing in' : 'Continue'}</button>
-      </form>
-    </section>
-  )
-
-  const formView = (
-    <section className="ms-sign ms-sign--dark">
-      {mc ? (
-        <h1 className="ms-sign__title">
-          <span>Book</span>
-          <span className="ms-it">a masterclass</span>
-        </h1>
-      ) : (
-        <h1 className="ms-sign__title">
-          <span>Request</span>
-          <span className="ms-it">{guest ? 'access' : 'an invitation'}</span>
-        </h1>
-      )}
-      {mc ? (
-        <div className="ms-sign__intro">
-          {selected ? <>Your booking for <strong>{selected.name}</strong> will be confirmed by our team. </> : 'Each booking is confirmed by our team. '}
-          You will receive our confirmation by email, then complete your payment from your MS Account.
-        </div>
-      ) : (
-        <div className="ms-sign__intro">
-          {selected ? <>Your request for <strong>{selected.name}</strong> will be reviewed personally by our selection committee. </> : 'Each request is reviewed personally by our selection committee. '}
-          Admission is subject to approval and you will receive our answer by email.
-          {guest ? ' Your MS Account is created with your request, so you can follow it at any time.' : ''}
-        </div>
-      )}
-      {guest && (
-        <div className="ms-sign__acc">
-          <span>Already a member?</span>
-          <button type="button" className="ms-split__link" onClick={() => go('member')}>Log in</button>
-        </div>
-      )}
-
-      <form className="ms-sign__form" onSubmit={submit} noValidate>
-        <div className="ms-sign__field">
-          <label className="ms-sign__label" htmlFor="r-ed">{mc ? 'Masterclass *' : 'Night *'}</label>
-          <select className={`ms-sign__input${f.edition ? '' : ' is-empty'}`} id="r-ed" value={f.edition} onChange={set('edition')}>
-            <option value="">{mc ? 'Select a masterclass' : 'Select a night'}</option>
-            {editions.map(e => <option key={e.slug} value={e.slug}>{e.name}</option>)}
-          </select>
-        </div>
-
-        <div className="ms-sign__row ms-sign__row--2">
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-fn">First name *</label>
-            <input className="ms-sign__input" id="r-fn" autoComplete="given-name" value={f.first_name} onChange={set('first_name')} />
-          </div>
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-ln">Last name *</label>
-            <input className="ms-sign__input" id="r-ln" autoComplete="family-name" value={f.last_name} onChange={set('last_name')} />
-          </div>
-        </div>
-
-        <div className="ms-sign__row ms-sign__row--2">
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-em">{guest ? 'Email *' : 'Email'}</label>
-            {guest
-              ? <input className="ms-sign__input" id="r-em" type="email" autoComplete="email" value={f.email} onChange={set('email')} />
-              : <input className="ms-sign__input" id="r-em" type="email" value={f.email} readOnly />}
-          </div>
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-ph">Phone *</label>
-            <input className="ms-sign__input" id="r-ph" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} />
-          </div>
-        </div>
-
-        {guest && (
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-pw">Create your MS Account password *</label>
-            <input className="ms-sign__input" id="r-pw" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} />
-          </div>
-        )}
-
-        <div className="ms-sign__row ms-sign__row--2">
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-ci">City *</label>
-            <input className="ms-sign__input" id="r-ci" autoComplete="address-level2" value={f.city} onChange={set('city')} />
-          </div>
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-co">Country *</label>
-            <input className="ms-sign__input" id="r-co" autoComplete="country-name" value={f.country} onChange={set('country')} />
-          </div>
-        </div>
-
-        <div className="ms-sign__field">
-          <label className="ms-sign__label" htmlFor="r-ac">Field of activity *</label>
-          <input className="ms-sign__input" id="r-ac" autoComplete="organization-title" value={f.activity} onChange={set('activity')} />
-        </div>
-
-        <div className="ms-sign__row ms-sign__row--2">
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-ig">Instagram</label>
-            <input className="ms-sign__input" id="r-ig" placeholder="@" value={f.instagram} onChange={set('instagram')} />
-          </div>
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-ws">Website or portfolio</label>
-            <input className="ms-sign__input" id="r-ws" type="url" inputMode="url" autoComplete="url" value={f.website} onChange={set('website')} />
-          </div>
-        </div>
-
-        <div className="ms-sign__row ms-sign__row--2">
-          <div className="ms-sign__field">
-            <label className="ms-sign__label" htmlFor="r-pl">Number of places *</label>
-            <select className="ms-sign__input" id="r-pl" value={f.places} onChange={set('places')}>
-              <option value="1">1 place</option>
-              <option value="2">2 places</option>
-            </select>
-          </div>
-          {f.places === '2' && (
-            <div className="ms-sign__field">
-              <label className="ms-sign__label" htmlFor="r-cp">Companion full name *</label>
-              <input className="ms-sign__input" id="r-cp" value={f.companion_name} onChange={set('companion_name')} />
-            </div>
-          )}
-        </div>
-
-        <label className="ms-sign__check">
-          <input type="checkbox" checked={f.partner_consent} onChange={set('partner_consent')} />
-          <span>{mc
-            ? 'I agree that the photos and videos taken during the masterclass, in which I may appear, can be used by Maison Sanguine and its partners.'
-            : 'I agree that the photos and videos taken during the night, in which I may appear, can be used by Maison Sanguine and its partners.'}</span>
-        </label>
-
-        <label className="ms-sign__check">
-          <input type="checkbox" checked={f.consent} onChange={set('consent')} />
-          <span>{mc
-            ? 'I agree that Maison Sanguine processes my information to manage my booking and contact me about it.'
-            : 'I agree that Maison Sanguine processes my information to review my request and contact me about it.'}</span>
-        </label>
-
-        {error && <p className="ms-sign__err ms-sign__err--send" role="alert">{error}</p>}
-        <button className="ms-sign__btn" type="submit" disabled={loading}>
-          {loading ? 'Sending' : mc ? 'Send my booking' : 'Send my request'}
-        </button>
-      </form>
-    </section>
   )
 
   const gated = !birthYear && ((side === 'new' && !authed) || ageAsk)
@@ -432,11 +370,214 @@ export default function RequestPage() {
     }
   }
 
+  if (side === 'member' && !authed) return (
+    <main>
+      <section className="ms-sign ms-sign--dark">
+        <h1 className="ms-sign__title">
+          <span>Continue with</span>
+          <span className="ms-it">My MS</span>
+        </h1>
+        <div className="ms-sign__intro">
+          Log in to your MS Account to continue your request. Your details will be completed for you.
+        </div>
+        <form className="ms-sign__form" onSubmit={doLogin} noValidate>
+          <div className="ms-sign__field">
+            <label className="ms-sign__label" htmlFor="l-em">Email *</label>
+            <input className="ms-sign__input" id="l-em" type="email" autoComplete="email" value={login.email} onChange={e => setLogin(s => ({ ...s, email: e.target.value }))} />
+          </div>
+          <div className={`ms-sign__field${loginErr ? ' is-err' : ''}`}>
+            <label className="ms-sign__label" htmlFor="l-pw">Password *</label>
+            <input className="ms-sign__input" id="l-pw" type="password" autoComplete="current-password" value={login.password} onChange={e => setLogin(s => ({ ...s, password: e.target.value }))} />
+            {loginErr && <p className="ms-sign__err" role="alert">{loginErr}</p>}
+          </div>
+          <button className="ms-sign__btn" type="submit" disabled={loggingIn}>{loggingIn ? 'Signing in' : 'Continue'}</button>
+        </form>
+      </section>
+    </main>
+  )
+
+  const s = STEPS[step]
+  const last = step === STEPS.length - 1
+  const pad = (n: number) => String(n).padStart(2, '0')
+
   return (
     <main>
       {gated && <AgeGate onPass={pass} kind={kind} />}
       <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
-        {side === 'member' && !authed ? loginView : formView}
+        <section className="ms-sign ms-sign--dark ms-req">
+          <div className="ms-req__top">
+            <span>Access Request</span>
+            <span>{pad(step + 1)} / {pad(STEPS.length)}</span>
+          </div>
+          <div className="ms-req__bar"><i style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} /></div>
+
+          <div key={step} className={'ms-req__step ' + (dir > 0 ? 'is-fwd' : 'is-back')}>
+            {step > 0 && (
+              <button type="button" className="ms-req__back" onClick={() => goStep(step - 1)}>Back</button>
+            )}
+            <h1 className="ms-sign__title">
+              <span>{s.t[0]}</span>
+              <span className="ms-it">{s.t[1]}</span>
+            </h1>
+            <div className="ms-sign__intro">
+              {step === 0 && selected ? <>Your request for <strong>{selected.name}</strong> will be reviewed personally by the Maison. </> : null}
+              {s.lead}
+            </div>
+
+            <form className="ms-sign__form" onSubmit={next} noValidate>
+              {step === 0 && (
+                <>
+                  {!preset && (
+                    <div className="ms-sign__field">
+                      <label className="ms-sign__label" htmlFor="r-ed">{mc ? 'Masterclass *' : 'Night *'}</label>
+                      <select className={`ms-sign__input${f.edition ? '' : ' is-empty'}`} id="r-ed" value={f.edition} onChange={e => set('edition', e.target.value)}>
+                        <option value="">{mc ? 'Select a masterclass' : 'Select a night'}</option>
+                        {editions.map(e => <option key={e.slug} value={e.slug}>{e.name}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  <div className="ms-sign__row ms-sign__row--2">
+                    <div className="ms-sign__field">
+                      <label className="ms-sign__label" htmlFor="r-fn">First name *</label>
+                      <input className="ms-sign__input" id="r-fn" autoComplete="given-name" value={f.first_name} onChange={e => set('first_name', e.target.value)} />
+                    </div>
+                    <div className="ms-sign__field">
+                      <label className="ms-sign__label" htmlFor="r-ln">Last name *</label>
+                      <input className="ms-sign__input" id="r-ln" autoComplete="family-name" value={f.last_name} onChange={e => set('last_name', e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="ms-sign__field">
+                    <label className="ms-sign__label" htmlFor="r-em">Email address *</label>
+                    <input className="ms-sign__input" id="r-em" type="email" autoComplete="email" value={f.email} readOnly={authed} onChange={e => set('email', e.target.value)} />
+                  </div>
+                </>
+              )}
+
+              {step === 1 && (
+                <div className="ms-sign__row ms-sign__row--2">
+                  <div className="ms-sign__field">
+                    <label className="ms-sign__label" htmlFor="r-na">Nationality</label>
+                    <select className={`ms-sign__input${f.nationality ? '' : ' is-empty'}`} id="r-na" value={f.nationality} onChange={e => set('nationality', e.target.value)}>
+                      <option value="">Select</option>
+                      {countries.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div className="ms-sign__field">
+                    <label className="ms-sign__label" htmlFor="r-co">Country of residence *</label>
+                    <select className={`ms-sign__input${f.country ? '' : ' is-empty'}`} id="r-co" value={f.country} onChange={e => set('country', e.target.value)}>
+                      <option value="">Select</option>
+                      {countries.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="ms-sign__field">
+                  <label className="ms-sign__label" htmlFor="r-ac">Field of activity *</label>
+                  <select className={`ms-sign__input${f.activity ? '' : ' is-empty'}`} id="r-ac" value={f.activity} onChange={e => set('activity', e.target.value)}>
+                    <option value="">Select</option>
+                    {ACTIVITIES.map(a => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="ms-sign__field">
+                  <label className="ms-sign__label" htmlFor="r-ig">Instagram</label>
+                  <input className="ms-sign__input" id="r-ig" placeholder="@" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={f.instagram} onChange={e => set('instagram', e.target.value)} />
+                </div>
+              )}
+
+              {step === 4 && (
+                <div className="ms-sign__field">
+                  <label className="ms-sign__label" htmlFor="r-ws">Website or portfolio</label>
+                  <input className="ms-sign__input" id="r-ws" type="url" inputMode="url" autoComplete="url" autoCapitalize="none" value={f.website} onChange={e => set('website', e.target.value)} />
+                </div>
+              )}
+
+              {step === 5 && (
+                <>
+                  <p className="ms-req__q">Will you be attending with guests?</p>
+                  <div className="ms-req__choices" role="radiogroup">
+                    {([['no', 'No, I will be attending alone.'], ['yes', 'Yes, I will be accompanied.']] as const).map(([v, label]) => (
+                      <button key={v} type="button" role="radio" aria-checked={f.guests === v} className={'ms-req__choice' + (f.guests === v ? ' is-on' : '')} onClick={() => set('guests', v)}>
+                        <i aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {f.guests === 'yes' && (
+                    <div className="ms-req__more">
+                      <p className="ms-req__q">How many guests will be accompanying you?</p>
+                      <div className="ms-req__count" role="radiogroup">
+                        {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map(n => (
+                          <button key={n} type="button" role="radio" aria-checked={f.count === n} className={'ms-req__num' + (f.count === n ? ' is-on' : '')} onClick={() => set('count', n)}>{n}</button>
+                        ))}
+                      </div>
+                      {Array.from({ length: f.count }, (_, i) => (
+                        <div className="ms-sign__field" key={i}>
+                          <label className="ms-sign__label" htmlFor={'r-g' + i}>Guest {i + 1} full name *</label>
+                          <input className="ms-sign__input" id={'r-g' + i} value={f.names[i]} onChange={e => set('names', f.names.map((x, j) => (j === i ? e.target.value : x)))} />
+                        </div>
+                      ))}
+                      <p className="ms-req__note">Each accompanying guest is subject to individual admission confirmation.</p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {step === 6 && (
+                <>
+                  <div className="ms-req__terms">
+                    {TERMS.map((t, i) => {
+                      const on = openTerm === i
+                      return (
+                        <div key={t.t} className={'ms-req__term' + (on ? ' is-on' : '')}>
+                          <button type="button" aria-expanded={on} onClick={() => setOpenTerm(on ? -1 : i)}>
+                            <span>{t.t}</span>
+                            <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 2l8 8 8-8" /></svg>
+                          </button>
+                          <div className="ms-req__tb">
+                            <div>
+                              {t.p.map(x => <p key={x}>{x}</p>)}
+                              {t.link && <a href={t.link.href} target="_blank" rel="noreferrer">{t.link.label}</a>}
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <label className="ms-sign__check">
+                    <input type="checkbox" checked={f.c_admission} onChange={e => set('c_admission', e.target.checked)} />
+                    <span>I have read and agree to the Admission Policy and Code of Conduct. *</span>
+                  </label>
+                  <label className="ms-sign__check">
+                    <input type="checkbox" checked={f.c_booking} onChange={e => set('c_booking', e.target.checked)} />
+                    <span>I have read and agree to the applicable booking and cancellation terms. *</span>
+                  </label>
+                  <label className="ms-sign__check">
+                    <input type="checkbox" checked={f.c_review} onChange={e => set('c_review', e.target.checked)} />
+                    <span>I acknowledge that submitting this request does not guarantee admission. *</span>
+                  </label>
+                  <label className="ms-sign__check">
+                    <input type="checkbox" checked={f.partner_consent} onChange={e => set('partner_consent', e.target.checked)} />
+                    <span>I agree that the photos and videos taken during the night, in which I may appear, can be used by Maison Sanguine and its partners.</span>
+                  </label>
+                  <label className="ms-sign__check">
+                    <input type="checkbox" checked={f.marketing} onChange={e => set('marketing', e.target.checked)} />
+                    <span>I would like to receive news and invitations from Maison Sanguine.</span>
+                  </label>
+                </>
+              )}
+
+              {error && <p className="ms-sign__err ms-sign__err--send" role="alert">{error}</p>}
+              <button className="ms-sign__btn" type="submit" disabled={loading}>
+                {loading ? 'Sending' : last ? 'Submit Access Request' : 'Continue'}
+              </button>
+            </form>
+          </div>
+        </section>
       </div>
     </main>
   )

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 type Admission = {
   id: string; created_at: string; edition_slug: string; email: string; first_name: string | null; last_name: string | null
   phone: string | null; city: string | null; country: string | null; instagram: string | null; places: number
-  companion_name: string | null; activity: string | null; website: string | null; birth_year: number | null
+  companion_name: string | null; nationality?: string | null; activity: string | null; website: string | null; birth_year: number | null
   partner_consent: boolean | null; id_status: string | null; id_note: string | null; status: 'pending' | 'accepted' | 'declined' | 'paid'; invitation_code: string | null
 }
 type Edition = { slug: string; name: string; edition_date: string | null; price_cents: number | null; currency: string | null; is_open: boolean }
@@ -109,6 +109,7 @@ export default function AdminPage() {
                   <div><dt>Email</dt><dd><a href={`mailto:${r.email}`}>{r.email}</a></dd></div>
                   <div><dt>Phone</dt><dd>{r.phone || '-'}</dd></div>
                   <div><dt>City</dt><dd>{[r.city, r.country].filter(Boolean).join(', ') || '-'}</dd></div>
+                  <div><dt>Nationality</dt><dd>{r.nationality || '-'}</dd></div>
                   <div><dt>Activity</dt><dd>{r.activity || '-'}</dd></div>
                   <div><dt>Instagram</dt><dd>{r.instagram ? <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noreferrer">@{r.instagram}</a> : '-'}</dd></div>
                   <div><dt>Website</dt><dd>{r.website ? <a href={r.website} target="_blank" rel="noreferrer">{r.website.replace(/^https?:\/\/(www\.)?/, '')}</a> : '-'}</dd></div>
