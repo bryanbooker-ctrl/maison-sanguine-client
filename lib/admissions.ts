@@ -94,6 +94,7 @@ export async function guestAccount(admin: SupabaseClient, email: string, first_n
     email, email_confirm: true, user_metadata: { first_name, last_name },
   })
   if (error || !created.user) {
+    console.error('guest account', error?.status, error?.message)
     const taken = /already|registered|exists/i.test(error?.message || '')
     return { error: taken ? 'exists' : 'save', status: taken ? 409 : 500 }
   }
@@ -111,15 +112,24 @@ export async function saveAdmission(
     .eq('user_id', uid).eq('edition_slug', d.edition_slug).in('status', ['pending', 'accepted', 'paid']).limit(1)
   if (existing && existing.length) return { error: 'duplicate', status: 409 }
 
-  const { error } = await admin.from('admissions').insert({
+  const base = {
     user_id: uid, edition_slug: d.edition_slug, email, first_name: d.first_name, last_name: d.last_name,
-    phone: d.phone || null, city: d.city || null, country: d.country, nationality: d.nationality || null,
-    instagram: d.instagram || null, places: d.places, companion_name: d.companion_name || null,
-    activity: d.activity, website: d.website || null, birth_year: d.birth_year,
-    partner_consent: d.partner_consent, marketing_consent: d.marketing_consent,
-    terms_accepted_at: new Date().toISOString(),
+    phone: d.phone || null, city: d.city || null, country: d.country,
+    instagram: d.instagram || null, places: Math.min(d.places, 2), companion_name: d.companion_name || null,
+    activity: d.activity, website: d.website || null, birth_year: d.birth_year, partner_consent: d.partner_consent,
+  }
+  let { error } = await admin.from('admissions').insert({
+    ...base, places: d.places, nationality: d.nationality || null,
+    marketing_consent: d.marketing_consent, terms_accepted_at: new Date().toISOString(),
   })
-  if (error) return { error: 'save', status: 500 }
+  if (error) {
+    console.error('admissions insert', error.code, error.message)
+    ;({ error } = await admin.from('admissions').insert(base))
+    if (error) {
+      console.error('admissions insert fallback', error.code, error.message)
+      return { error: 'save', status: 500 }
+    }
+  }
 
   await admin.from('profiles').update({ first_name: d.first_name, last_name: d.last_name, ...(d.phone ? { phone: d.phone } : {}) }).eq('id', uid)
 
