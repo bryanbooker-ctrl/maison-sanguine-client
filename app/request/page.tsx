@@ -193,7 +193,7 @@ const STEPS: { t: [string, string]; lead: string }[] = [
   { t: ['Your', 'Instagram'], lead: 'This question is optional.' },
   { t: ['Website or', 'portfolio'], lead: 'This question is optional.' },
   { t: ['Your', 'attendance'], lead: 'Let us know if you will be joined by guests for this night.' },
-  { t: ['Terms &', 'conditions'], lead: 'Please read the conditions of the Maison before submitting your request.' },
+  { t: ['Terms &', 'conditions'], lead: 'Please read the conditions of the Maison, then confirm each of them to submit your request.' },
 ]
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -218,7 +218,6 @@ export default function RequestPage() {
   const [loggingIn, setLoggingIn] = useState(false)
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
-  const [openTerm, setOpenTerm] = useState(-1)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
@@ -407,6 +406,22 @@ export default function RequestPage() {
     </main>
   )
 
+  const termsDoc = (
+    <div className="ms-terms">
+      <div className="ms-terms__t" role="heading" aria-level={2}>
+        <div>Terms &amp;</div>
+        <div className="ms-terms__it">conditions</div>
+      </div>
+      {TERMS.map(t => (
+        <div key={t.t} className="ms-terms__s">
+          <div className="ms-terms__h" role="heading" aria-level={3}>{t.t}</div>
+          {t.p.map(x => <p key={x}>{x}</p>)}
+          {t.link && <a href={t.link.href} target="_blank" rel="noreferrer">{t.link.label}</a>}
+        </div>
+      ))}
+    </div>
+  )
+
   const s = STEPS[step]
   const last = step === STEPS.length - 1
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -415,7 +430,7 @@ export default function RequestPage() {
     <main>
       {gated && <AgeGate onPass={pass} kind={kind} />}
       <div className={gated ? 'ms-split-gated' : ''} aria-hidden={gated}>
-        <AuthSplit image="/request/form.jpg">
+        <AuthSplit image="/request/form.jpg" aside={step === STEPS.length - 1 ? termsDoc : null}>
         <section className="ms-sign ms-sign--dark ms-req">
           <div className="ms-req__top">
             <span>Access Request</span>
@@ -532,25 +547,7 @@ export default function RequestPage() {
 
               {step === 6 && (
                 <>
-                  <div className="ms-req__terms">
-                    {TERMS.map((t, i) => {
-                      const on = openTerm === i
-                      return (
-                        <div key={t.t} className={'ms-req__term' + (on ? ' is-on' : '')}>
-                          <button type="button" aria-expanded={on} onClick={() => setOpenTerm(on ? -1 : i)}>
-                            <span>{t.t}</span>
-                            <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 2l8 8 8-8" /></svg>
-                          </button>
-                          <div className="ms-req__tb">
-                            <div>
-                              {t.p.map(x => <p key={x}>{x}</p>)}
-                              {t.link && <a href={t.link.href} target="_blank" rel="noreferrer">{t.link.label}</a>}
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <div className="ms-req__inline">{termsDoc}</div>
                   <label className="ms-sign__check">
                     <input type="checkbox" checked={f.c_admission} onChange={e => set('c_admission', e.target.checked)} />
                     <span>I have read and agree to the Admission Policy and Code of Conduct. *</span>
