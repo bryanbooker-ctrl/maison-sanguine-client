@@ -5,6 +5,8 @@ import './request.css'
 import { createClient } from '@/lib/supabase'
 import AuthSplit from '@/app/site/AuthSplit'
 import Pick from './Pick'
+import Behind from './Behind'
+import { BEHIND_COPY, BEHIND_ITEMS } from './behind-data'
 
 type Edition = { slug: string; name: string; edition_date: string | null; is_open: boolean; kind?: string | null }
 type Kind = 'night' | 'masterclass'
@@ -270,6 +272,8 @@ export default function RequestPage() {
   const [vcOn, setVcOn] = useState(false)
   const [doneText, setDoneText] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [thanksOut, setThanksOut] = useState(false)
+  const [behind, setBehind] = useState(false)
   const [countries] = useState(countryNames)
 
   useEffect(() => {
@@ -395,6 +399,8 @@ export default function RequestPage() {
       setDone(true)
       toTop()
       window.setTimeout(() => setDoneText(true), 2300)
+      window.setTimeout(() => setThanksOut(true), 7200)
+      window.setTimeout(() => setBehind(true), 8100)
     }, 800)
   }
 
@@ -437,7 +443,10 @@ export default function RequestPage() {
   if (done) return (
     <main>
       <section className="ms-sign ms-sign--dark ms-req ms-done-page">
-        <div key="done" className={'ms-done' + (doneText ? ' is-up' : '')} role="status" aria-live="polite">
+        {behind ? (
+          <Behind items={BEHIND_ITEMS} eyebrow={BEHIND_COPY.eyebrow} title={BEHIND_COPY.title} text={BEHIND_COPY.text} />
+        ) : (
+        <div key="done" className={'ms-done' + (doneText ? ' is-up' : '') + (thanksOut ? ' is-out' : '')} role="status" aria-live="polite">
           <div className="ms-done__g">
             <div className="ms-done__icon" aria-label="Request received">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -445,6 +454,7 @@ export default function RequestPage() {
             <p className="ms-done__t">Thank you for your interest in Maison Sanguine. We will be in touch by email regarding the next steps of your experience.</p>
           </div>
         </div>
+        )}
       </section>
     </main>
   )
