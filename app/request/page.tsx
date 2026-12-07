@@ -383,7 +383,7 @@ export default function RequestPage() {
       setVerify(data.email || f.email.trim())
       return
     }
-    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1500); return }
+    if (res.ok) { setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 2900); return }
     if (data.error === 'birth') { setAgeAsk(true); return }
     setError((kind === 'masterclass' && ERRORS['mc_' + data.error]) || ERRORS[data.error] || ERRORS.save)
   }
@@ -400,7 +400,7 @@ export default function RequestPage() {
     setChecking(false)
     if (res.ok) {
       setVcOn(false)
-      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 1500) }, 450)
+      window.setTimeout(() => { setVerify(''); setDone(true); toTop(); window.setTimeout(() => setDoneText(true), 2900) }, 450)
       return
     }
     setCode('')
