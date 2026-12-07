@@ -5,6 +5,7 @@ import './request.css'
 import { createClient } from '@/lib/supabase'
 import { NIGHT_ACCESS } from '@/app/site/night-access'
 import AuthSplit from '@/app/site/AuthSplit'
+import Pick from './Pick'
 
 type Edition = { slug: string; name: string; edition_date: string | null; is_open: boolean; kind?: string | null }
 type Kind = 'night' | 'masterclass'
@@ -468,17 +469,11 @@ export default function RequestPage() {
                 <div className="ms-sign__row ms-sign__row--2">
                   <div className="ms-sign__field">
                     <label className="ms-sign__label" htmlFor="r-na">Nationality</label>
-                    <select className={`ms-sign__input${f.nationality ? '' : ' is-empty'}`} id="r-na" value={f.nationality} onChange={e => set('nationality', e.target.value)}>
-                      <option value="">Select</option>
-                      {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <Pick id="r-na" value={f.nationality} options={countries} search onChange={v => set('nationality', v)} />
                   </div>
                   <div className="ms-sign__field">
                     <label className="ms-sign__label" htmlFor="r-co">Country of residence *</label>
-                    <select className={`ms-sign__input${f.country ? '' : ' is-empty'}`} id="r-co" value={f.country} onChange={e => set('country', e.target.value)}>
-                      <option value="">Select</option>
-                      {countries.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <Pick id="r-co" value={f.country} options={countries} search onChange={v => set('country', v)} />
                   </div>
                 </div>
               )}
@@ -486,10 +481,7 @@ export default function RequestPage() {
               {step === 2 && (
                 <div className="ms-sign__field">
                   <label className="ms-sign__label" htmlFor="r-ac">Field of activity *</label>
-                  <select className={`ms-sign__input${f.activity ? '' : ' is-empty'}`} id="r-ac" value={f.activity} onChange={e => set('activity', e.target.value)}>
-                    <option value="">Select</option>
-                    {ACTIVITIES.map(a => <option key={a} value={a}>{a}</option>)}
-                  </select>
+                  <Pick id="r-ac" value={f.activity} options={ACTIVITIES} onChange={v => set('activity', v)} />
                 </div>
               )}
 
