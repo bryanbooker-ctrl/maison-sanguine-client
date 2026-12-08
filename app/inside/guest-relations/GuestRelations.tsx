@@ -91,19 +91,17 @@ export default function GuestRelations() {
   const list = rows.filter(r => (filter === 'all' || r.status === filter) && scope(r))
 
   const by = (st: Admission['status']) => rows.filter(r => r.status === st)
-  const pending = by('pending'), awaiting = by('accepted'), paid = by('paid'), declined = by('declined'), expired = by('expired')
-  const nextPay = awaiting.map(r => r.pay_by).filter((d): d is string => !!d).sort()[0]
+  const pending = by('pending'), awaiting = by('accepted'), paid = by('paid')
   const today = new Date().toISOString().slice(0, 10)
   const next = Object.values(eds).filter(e => e.edition_date && e.edition_date >= today).sort((a, b) => (a.edition_date || '').localeCompare(b.edition_date || ''))[0]
   const flagged = [...pending, ...awaiting].filter(r => history(r, rows).length)
-  const names = (l: Admission[]) => l.slice(0, 3).map(r => [r.first_name, r.last_name].filter(Boolean).join(' ')).join(', ')
-  const tiles: { key: string; label: string; big: string; sub: string; go: () => void }[] = [
-    { key: 'pending', label: 'Demandes en attente', big: String(pending.length), sub: pending.length ? names(pending) : 'Aucune demande en attente.', go: () => show('requests', 'pending', '') },
-    { key: 'awaiting', label: 'Paiements en attente', big: String(awaiting.length), sub: nextPay ? `Prochaine échéance le ${fmtTime(nextPay)}` : 'Aucun paiement en attente.', go: () => show('requests', 'accepted', '') },
-    { key: 'paid', label: 'Invités confirmés', big: String(paid.length), sub: plural(paid.reduce((n, r) => n + (r.places || 1), 0), 'place réservée', 'places réservées'), go: () => show('requests', 'paid', '') },
-    { key: 'next', label: 'Prochaine nuit', big: next ? next.name : 'À venir', sub: next ? `${fmt(next.edition_date as string)} · ${plural(rows.filter(r => r.edition_slug === next.slug && r.status === 'paid').length, 'confirmé', 'confirmés')} · ${rows.filter(r => r.edition_slug === next.slug && r.status === 'pending').length} en attente` : 'Aucune nuit programmée.', go: () => show('requests', 'all', next?.slug || '') },
-    { key: 'closed', label: 'Refusées et expirées', big: String(declined.length + expired.length), sub: `${plural(declined.length, 'refusée', 'refusées')} · ${plural(expired.length, 'expirée', 'expirées')}`, go: () => show('requests', 'declined', '') },
-    { key: 'flags', label: "Points d'attention", big: String(flagged.length), sub: flagged.length ? `À vérifier : ${names(flagged)}` : 'Rien à signaler.', go: () => show('requests', flagged.some(r => r.status === 'pending') ? 'pending' : 'accepted', '') },
+  const stats: [string, number, Filter][] = [['En attente', pending.length, 'pending'], ['À régler', awaiting.length, 'accepted'], ['Confirmés', paid.length, 'paid'], ['Alertes', flagged.length, flagged.some(r => r.status === 'pending') ? 'pending' : 'accepted']]
+  const MODULES: { key: string; icon: string; name: string; text: string }[] = [
+    { key: 'special', icon: 'sparkle', name: 'Demandes spéciales', text: 'Tables, célébrations, attentions particulières et demandes des invités.' },
+    { key: 'live', icon: 'moon', name: 'Pendant la nuit', text: 'Arrivées, placement et suivi de chaque invité en temps réel.' },
+    { key: 'orders', icon: 'glass', name: 'Commandes', text: 'Commandes des invités et suivi du service pendant la nuit.' },
+    { key: 'guests', icon: 'people', name: 'Invités', text: 'Fiches invités, préférences et historique avec la Maison.' },
+    { key: 'nights', icon: 'calendar', name: 'Nuits', text: 'Programmation, capacités et listes de chaque nuit.' },
   ]
 
   const hits = (n: string): Hit[] => rows.filter(r => [r.first_name, r.last_name, r.email].join(' ').toLowerCase().includes(n)).slice(0, 5)
@@ -115,7 +113,7 @@ export default function GuestRelations() {
     rail: [
       { id: 'inside', icon: 'home', label: 'Retour à Inside', on: false, run: () => open('/') },
       { id: 'overview', icon: 'grid', label: "Vue d'ensemble", on: view === 'overview', run: () => show('overview') },
-      { id: 'requests', icon: 'inbox', label: 'Demandes', on: view === 'requests', run: () => show('requests') },
+      { id: 'requests', icon: 'inbox', label: 'Invitations', on: view === 'requests', run: () => show('requests') },
     ],
   })
 
@@ -126,22 +124,41 @@ export default function GuestRelations() {
               <span className="ms-in__label">Accès réservé</span>
               <p>Guest Relations est réservé à la Direction et à l&apos;équipe Guest Relations. Si vous pensez devoir y accéder, contactez la Direction.</p>
             </div>
-          ) : tiles.map((t, i) => (
-            <button key={t.key} type="button" className={'ms-gr__tile is-' + t.key} style={{ animationDelay: `${.06 * i}s` }} onClick={t.go} disabled={state !== 'ok'}>
-              <span className="ms-gr__tlabel">{t.label}</span>
-              <span className={'ms-gr__big' + (t.key === 'next' ? ' is-text' : '')}>{state === 'ok' ? t.big : ''}</span>
-              <span className="ms-gr__tsub">{state === 'ok' ? t.sub : 'Chargement'}</span>
+          ) : <>
+            <div className="ms-gr__tile ms-gr__mod is-main" role="button" tabIndex={0} onClick={() => show('requests', 'pending', '')} onKeyDown={e => { if (e.key === 'Enter') show('requests', 'pending', '') }}>
+              <span className="ms-in__rico"><Icon name="inbox" /></span>
               <span className="ms-gr__tgo"><Icon name="arrow" /></span>
-            </button>
-          ))}
+              <div className="ms-gr__mcopy">
+                <h3 className="ms-gr__mname">Invitations</h3>
+                <p className="ms-gr__mtext">{state !== 'ok' ? 'Chargement' : next ? `Prochaine nuit : ${next.name}, ${fmt(next.edition_date as string)}` : "Demandes d'accès, paiements et confirmations."}</p>
+                <div className="ms-gr__stats">
+                  {stats.map(([l, v, f]) => (
+                    <button key={l} type="button" className={l === 'Alertes' && v ? 'is-alert' : ''} onClick={e => { e.stopPropagation(); show('requests', f, '') }} disabled={state !== 'ok'}>
+                      <b>{state === 'ok' ? v : '–'}</b><span>{l}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {MODULES.map((m, i) => (
+              <div key={m.key} className="ms-gr__tile ms-gr__mod is-soon" style={{ animationDelay: `${.06 * (i + 1)}s` }} aria-disabled="true">
+                <span className="ms-in__rico"><Icon name={m.icon} /></span>
+                <span className="ms-gr__soon">Bientôt</span>
+                <div className="ms-gr__mcopy">
+                  <h3 className="ms-gr__mname">{m.name}</h3>
+                  <p className="ms-gr__mtext">{m.text}</p>
+                </div>
+              </div>
+            ))}
+          </>}
         </div>
       ) : (
         <div key="requests" className="ms-in__win ms-in__win--page">
           <section className="ms-in__page" aria-label="Guest Relations" data-lenis-prevent>
             <div className="ms-gr__head">
               <div className="ms-in__phd">
-                <span className="ms-in__rico"><Icon name="guests" /></span>
-                <h2 className="ms-in__ptitle">Guest Relations</h2>
+                <span className="ms-in__rico"><Icon name="inbox" /></span>
+                <h2 className="ms-in__ptitle">Invitations</h2>
               </div>
               {state === 'ok' && (
                 <label className="ms-gr__sel">
