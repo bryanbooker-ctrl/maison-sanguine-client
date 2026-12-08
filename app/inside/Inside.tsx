@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ESSENTIALS, FEATURE, NEWS, ROLES, WORKSPACE, type InsideApp } from './data'
+import { ESSENTIALS, NEWS, ROLES, WORKSPACE, type InsideApp } from './data'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
 
-type Me = { first: string; name: string; email: string; roles: string[] }
-type Post = { id: string; author: string; email?: string; body: string; created_at: string; likes: number; liked: boolean; mine: boolean; news?: (typeof NEWS)[number] }
+type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null }
+type Post = { id: string; author: string; email?: string; body: string; created_at: string; likes: number; liked: boolean; mine: boolean }
+type Weather = { temp: number; symbol: string }
 
 const ICONS: Record<string, React.ReactNode> = {
   user: <><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" /></>,
@@ -27,15 +28,17 @@ const ICONS: Record<string, React.ReactNode> = {
   out: <><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14" /><path d="M10.5 12H20M16.5 8.5 20 12l-3.5 3.5" /></>,
   bell: <><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></>,
-  arrow: <><path d="M9 5.5 15.5 12 9 18.5" /></>,
-  back: <><path d="M15 5.5 8.5 12 15 18.5" /></>,
   more: <><circle cx="6" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18" cy="12" r="1.2" /></>,
-  open: <><path d="M7 17 17 7M9 7h8v8" /></>,
   heart: <><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></>,
-  send: <><path d="M4 12 20 4l-5 16-3.5-6.5z" /><path d="m11.5 13.5 4-4" /></>,
   chevron: <><path d="m6.5 9.5 5.5 5.5 5.5-5.5" /></>,
-  expand: <><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6" /></>,
-  help: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9.8 9.6a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.5v.4M12 16.6v.1" /></>,
+  sun: <><circle cx="12" cy="12" r="3.8" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  moon: <><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z" /></>,
+  partly: <><path d="M8.2 6.4a3.6 3.6 0 0 1 6.1 1.6" /><path d="M8 3v1.2M3.6 8.6h1.2M4.9 5.5l.8.8" /><path d="M7.5 19.5h9.8a3.4 3.4 0 0 0 .3-6.8 5 5 0 0 0-9.6-.9 3.9 3.9 0 0 0-.5 7.7z" /></>,
+  cloud: <><path d="M7 18.5h10.3a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.4-1A4.2 4.2 0 0 0 7 18.5z" /></>,
+  rain: <><path d="M7 14.5h10.3a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.4-1A4.2 4.2 0 0 0 7 14.5z" /><path d="M8.5 17.5 7.5 20M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5" /></>,
+  snow: <><path d="M7 14.5h10.3a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.4-1A4.2 4.2 0 0 0 7 14.5z" /><path d="M8 18.5v.1M12 18v.1M16 18.5v.1M10 21v.1M14 21v.1" /></>,
+  storm: <><path d="M7 14.5h10.3a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.4-1A4.2 4.2 0 0 0 7 14.5z" /><path d="m12.5 15.5-2 3.2h3l-2 3.3" /></>,
+  fog: <><path d="M7 12.5h10.3a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.4-1A4.2 4.2 0 0 0 7 12.5z" /><path d="M4.5 16h15M6.5 19.5h11" /></>,
 }
 
 function Icon({ name }: { name: string }) {
@@ -46,7 +49,7 @@ function Icon({ name }: { name: string }) {
   )
 }
 
-function Img({ src, className }: { src?: string; className?: string }) {
+function Img({ src, className }: { src?: string | null; className?: string }) {
   const [ok, setOk] = useState(!!src)
   if (!src || !ok) return null
   // eslint-disable-next-line @next/next/no-img-element
@@ -54,6 +57,7 @@ function Img({ src, className }: { src?: string; className?: string }) {
 }
 
 const initial = (s?: string) => (s || '?').trim().slice(0, 1).toUpperCase()
+const initials = (s?: string) => (s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('')
 
 function ago(iso: string) {
   const d = (Date.now() - new Date(iso).getTime()) / 1000
@@ -62,6 +66,17 @@ function ago(iso: string) {
   if (d < 86400) return Math.floor(d / 3600) + ' h'
   if (d < 604800) return Math.floor(d / 86400) + ' j'
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
+
+function sky(symbol: string): [string, string] {
+  const night = symbol.endsWith('_night')
+  if (symbol.includes('thunder')) return ['storm', 'Orageux']
+  if (symbol.includes('snow') || symbol.includes('sleet')) return ['snow', 'Neige']
+  if (symbol.includes('rain')) return ['rain', 'Pluie']
+  if (symbol.startsWith('fog')) return ['fog', 'Brouillard']
+  if (symbol.startsWith('cloudy')) return ['cloud', 'Nuageux']
+  if (symbol.startsWith('partlycloudy') || symbol.startsWith('fair')) return [night ? 'moon' : 'partly', 'Éclaircies']
+  return [night ? 'moon' : 'sun', night ? 'Nuit claire' : 'Ensoleillé']
 }
 
 function Row({ app }: { app: InsideApp }) {
@@ -97,6 +112,9 @@ export default function Inside() {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [err, setErr] = useState('')
+  const [wx, setWx] = useState<Weather | null>(null)
+  const [slide, setSlide] = useState(0)
+  const [hold, setHold] = useState(false)
 
   useEffect(() => {
     fetch('/api/inside/me', { cache: 'no-store' }).then(async r => {
@@ -107,6 +125,21 @@ export default function Inside() {
       setPosts(p.posts || [])
     }).catch(() => setState('forbidden'))
   }, [])
+
+  useEffect(() => {
+    if (state !== 'ok') return
+    const load = (lat: number, lon: number) => fetch(`/api/inside/weather?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`)
+      .then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.temp === 'number') setWx(d) }).catch(() => {})
+    const paris = () => load(48.86, 2.35)
+    if (!('geolocation' in navigator)) { paris(); return }
+    navigator.geolocation.getCurrentPosition(p => load(p.coords.latitude, p.coords.longitude), paris, { timeout: 8000, maximumAge: 1800000 })
+  }, [state])
+
+  useEffect(() => {
+    if (hold || NEWS.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = window.setTimeout(() => setSlide(s => (s + 1) % NEWS.length), 7000)
+    return () => window.clearTimeout(t)
+  }, [slide, hold])
 
   useEffect(() => {
     if (!menu) return
@@ -120,19 +153,18 @@ export default function Inside() {
     return WORKSPACE.filter(a => !a.roles || roles.includes('direction') || a.roles.some(r => roles.includes(r)))
   }, [me])
 
-  const feed = useMemo<Post[]>(() => {
-    const house: Post[] = NEWS.slice(1).map(n => ({ id: 'n-' + n.id, author: 'Maison Sanguine', body: n.body, created_at: n.at, likes: 0, liked: false, mine: false, news: n }))
-    return [...posts, ...house].sort((a, b) => b.created_at.localeCompare(a.created_at))
-  }, [posts])
+  const feed = useMemo(() => [...posts].sort((a, b) => b.created_at.localeCompare(a.created_at)), [posts])
 
   const results = useMemo(() => {
     const n = q.trim().toLowerCase()
     if (!n) return []
     const apps = [...ESSENTIALS, ...mine].filter(a => (a.name + ' ' + a.text).toLowerCase().includes(n))
-      .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', href: a.href }))
-    const news = feed.filter(p => (p.body + ' ' + (p.news?.title || '') + ' ' + p.author).toLowerCase().includes(n))
-      .map(p => ({ key: 'p' + p.id, label: p.news?.title || p.author, sub: 'Actualité', href: '#post-' + p.id }))
-    return [...apps, ...news].slice(0, 8)
+      .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', href: a.href, news: -1 }))
+    const news = NEWS.map((x, i) => ({ x, i })).filter(({ x }) => (x.title + ' ' + x.body + ' ' + x.kicker).toLowerCase().includes(n))
+      .map(({ x, i }) => ({ key: 'n' + x.id, label: x.title, sub: 'Actualité', href: undefined as string | undefined, news: i }))
+    const pub = feed.filter(p => (p.body + ' ' + p.author).toLowerCase().includes(n))
+      .map(p => ({ key: 'p' + p.id, label: p.author, sub: 'Publication', href: '#post-' + p.id, news: -1 }))
+    return [...apps, ...news, ...pub].slice(0, 8)
   }, [q, mine, feed])
 
   const go = (id: string) => {
@@ -141,6 +173,8 @@ export default function Inside() {
     const el = document.getElementById('in-' + id)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+
+  const showNews = (i: number) => { setSlide(i); setQ(''); go('news') }
 
   const publish = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -155,7 +189,6 @@ export default function Inside() {
   }
 
   const like = async (p: Post) => {
-    if (p.news) return
     setPosts(list => list.map(x => x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x))
     const r = await fetch(`/api/inside/posts/${p.id}/like`, { method: 'POST' }).catch(() => null)
     if (r && r.ok) { const d = await r.json(); setPosts(list => list.map(x => x.id === p.id ? { ...x, liked: d.liked, likes: d.likes } : x)) }
@@ -172,8 +205,9 @@ export default function Inside() {
     window.location.href = '/auth/login?next=/'
   }
 
-  const top = NEWS[0]
   const role = me?.roles.includes('direction') ? 'Direction' : me?.roles[0] ? ROLES[me.roles[0]] || 'Équipe' : 'Équipe'
+  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const [wxIcon, wxLabel] = wx ? sky(wx.symbol) : ['cloud', 'Météo']
 
   if (state === 'loading') return <main className="ms-in" aria-busy="true" />
 
@@ -190,131 +224,166 @@ export default function Inside() {
   return (
     <main className="ms-in">
       <div className="ms-in__stage">
-        <nav className="ms-in__rail" aria-label="Navigation">
-          {[['home', 'home', 'Accueil'], ['feed', 'news', 'Actualité'], ['essentials', 'grid', 'Essentiels'], ['workspace', 'star', 'Mon périmètre']].map(([id, icon, label]) => (
-            <button key={id} type="button" className={nav === id ? 'is-on' : ''} aria-label={label} title={label} onClick={() => go(id)}><Icon name={icon} /></button>
-          ))}
-          <i />
-          <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" /></button>
-        </nav>
-
-        <div className="ms-in__win" id="in-home">
-          <aside className="ms-in__left" data-lenis-prevent>
-            <div className="ms-in__hello">
-              <h1 className="ms-in__h"><span>Bonjour</span><span className="ms-it">{me?.first}</span></h1>
-              <p className="ms-in__kick">{role} · Maison Sanguine</p>
+        <div className="ms-in__col">
+          <header className="ms-in__top">
+            <div className="ms-in__tl">
+              <span className={'ms-in__wx' + (wx ? ' is-on' : '')} title={wx ? `${wxLabel}, ${Math.round(wx.temp)}°` : 'Météo'}>
+                <Icon name={wxIcon} />
+                <em>{wx ? Math.round(wx.temp) + '°' : ''}</em>
+              </span>
+              <div className="ms-in__greet">
+                <h1><span>Bonjour</span> <span className="ms-it">{me?.first}</span></h1>
+                <p>{today}</p>
+              </div>
             </div>
 
-            <div className="ms-in__search">
-              <Icon name="search" />
-              <input type="search" placeholder="Rechercher" aria-label="Rechercher une application ou une actualité"
-                value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ('') }} />
-              {q.trim() && (
-                <ul className="ms-in__results" role="listbox">
-                  {results.length ? results.map(r => (
-                    <li key={r.key}>
-                      {r.href ? <a href={r.href} onClick={() => setQ('')}><b>{r.label}</b><span>{r.sub}</span></a>
-                        : <span className="is-soon"><b>{r.label}</b><span>{r.sub}</span></span>}
-                    </li>
-                  )) : <li className="is-none">Aucun résultat</li>}
-                </ul>
-              )}
+            <div className="ms-in__tc">
+              <div className="ms-in__search">
+                <Icon name="search" />
+                <input type="search" placeholder="Rechercher" aria-label="Rechercher"
+                  value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ('') }} />
+                {q.trim() && (
+                  <ul className="ms-in__results" role="listbox">
+                    {results.length ? results.map(r => (
+                      <li key={r.key}>
+                        {r.news >= 0 ? <button type="button" onClick={() => showNews(r.news)}><b>{r.label}</b><span>{r.sub}</span></button>
+                          : r.href ? <a href={r.href} onClick={() => setQ('')}><b>{r.label}</b><span>{r.sub}</span></a>
+                            : <span className="is-soon"><b>{r.label}</b><span>{r.sub}</span></span>}
+                      </li>
+                    )) : <li className="is-none">Aucun résultat</li>}
+                  </ul>
+                )}
+              </div>
             </div>
 
-            <section className={'ms-in__grp' + (open ? ' is-open' : '')} id="in-essentials">
-              <button type="button" className="ms-in__ghead" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-                <span className="ms-in__label">Essentiels <em>{ESSENTIALS.length}</em></span>
-                <Icon name="chevron" />
-              </button>
-              <div className="ms-in__gbody"><div>{ESSENTIALS.map(a => <Row key={a.id} app={a} />)}</div></div>
-            </section>
-          </aside>
-
-          <section className="ms-in__feed" id="in-feed" aria-label="Actualité de la Maison" data-lenis-prevent>
-            {top && (
-              <article className="ms-in__une" aria-label="À la une">
-                <Img src={top.image} />
-                <div className="ms-in__ushade" />
-                <div className="ms-in__ucopy">
-                  <div className="ms-in__utags"><span className="ms-in__tag ms-in__tag--white">À la une</span><span className="ms-in__tag">{top.kicker}</span></div>
-                  <h2 className="ms-in__utitle">{top.title}</h2>
-                  <p>{top.body}</p>
-                  <span className="ms-in__udate">{top.date}</span>
+            <div className="ms-in__tr">
+              <div className="ms-in__pill">
+                <div className="ms-in__pop">
+                  <button type="button" className="ms-in__tbtn" aria-label="Notifications" aria-expanded={menu === 'bell'} onClick={() => setMenu(m => m === 'bell' ? '' : 'bell')}><Icon name="bell" /></button>
+                  {menu === 'bell' && (
+                    <div className="ms-in__menu ms-in__drop">
+                      <span className="ms-in__label">Notifications</span>
+                      <p className="ms-in__dnote">Aucune notification pour le moment.</p>
+                    </div>
+                  )}
                 </div>
-              </article>
-            )}
-
-            <form className="ms-in__compose" onSubmit={publish}>
-              <div className="ms-in__chead">
-                <span className="ms-in__av">{initial(me?.first)}</span>
-                <b>{me?.name || me?.first}</b>
-                <button type="submit" className="ms-in__pub" disabled={!draft.trim() || sending}>{sending ? 'Envoi' : 'Publier'}</button>
+                <div className="ms-in__pop">
+                  <button type="button" className="ms-in__me" aria-label="Mon compte" aria-expanded={menu === 'account'} onClick={() => setMenu(m => m === 'account' ? '' : 'account')}>
+                    <Img src={me?.photo} />
+                    <span>{initials(me?.name || me?.first)}</span>
+                  </button>
+                  {menu === 'account' && (
+                    <div className="ms-in__menu ms-in__drop">
+                      <b className="ms-in__dname">{me?.name || me?.first}</b>
+                      <span className="ms-in__dsub">{role} · Maison Sanguine</span>
+                      <span className="ms-in__dsub">{me?.email}</span>
+                      <button type="button" className="ms-in__dout" onClick={signOut}><Icon name="out" />Se déconnecter</button>
+                    </div>
+                  )}
+                </div>
               </div>
-              <textarea rows={2} placeholder="Partager une actualité avec la Maison" value={draft} maxLength={2000}
-                onChange={e => { setDraft(e.target.value); setErr('') }}
-                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) publish(e as unknown as React.FormEvent) }} />
-              <div className="ms-in__cfoot">
-                <span className="ms-in__chip">Toute la Maison</span>
-                {err && <span className="ms-in__err" role="alert">{err}</span>}
-              </div>
-            </form>
+            </div>
+          </header>
 
-            {feed.map(p => (
-              <article key={p.id} className="ms-in__post" id={'post-' + p.id}>
-                <span className={'ms-in__av' + (p.news ? ' ms-in__av--house' : '')}>{p.news ? 'MS' : initial(p.author)}</span>
-                <div className="ms-in__pbody">
-                  <div className="ms-in__phead">
-                    <b>{p.author}</b>
-                    <span>{ago(p.created_at)}</span>
-                    {p.mine && (
-                      <div className="ms-in__pop">
-                        <button type="button" className="ms-in__dots" aria-label="Options" onClick={() => setMenu(m => m === p.id ? '' : p.id)}><Icon name="more" /></button>
-                        {menu === p.id && <div className="ms-in__menu"><button type="button" onClick={() => remove(p)}>Supprimer</button></div>}
-                      </div>
-                    )}
+          <div className="ms-in__main">
+            <nav className="ms-in__rail" aria-label="Navigation">
+              {[['home', 'home', 'Accueil'], ['news', 'news', 'Actualité'], ['essentials', 'grid', 'Essentiels'], ['workspace', 'star', 'Mon périmètre']].map(([id, icon, label]) => (
+                <button key={id} type="button" className={nav === id ? 'is-on' : ''} aria-label={label} title={label} onClick={() => go(id)}><Icon name={icon} /></button>
+              ))}
+              <i />
+              <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" /></button>
+            </nav>
+
+            <div className="ms-in__win" id="in-home">
+              <aside className="ms-in__left" data-lenis-prevent>
+                <section className={'ms-in__grp' + (open ? ' is-open' : '')} id="in-essentials">
+                  <button type="button" className="ms-in__ghead" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+                    <span className="ms-in__label">Essentiels <em>{ESSENTIALS.length}</em></span>
+                    <Icon name="chevron" />
+                  </button>
+                  <div className="ms-in__gbody"><div>{ESSENTIALS.map(a => <Row key={a.id} app={a} />)}</div></div>
+                </section>
+              </aside>
+
+              <section className="ms-in__feed" id="in-feed" aria-label="Publications" data-lenis-prevent>
+                <form className="ms-in__compose" onSubmit={publish}>
+                  <div className="ms-in__chead">
+                    <span className="ms-in__av"><Img src={me?.photo} /><span>{initial(me?.first)}</span></span>
+                    <b>{me?.name || me?.first}</b>
+                    <button type="submit" className="ms-in__pub" disabled={!draft.trim() || sending}>{sending ? 'Envoi' : 'Publier'}</button>
                   </div>
-                  <p className="ms-in__ptext">{p.body}</p>
-                  {p.news && (
-                    <div className="ms-in__media">
-                      <Img src={p.news.image} />
-                      <div className="ms-in__mshade" />
-                      <div className="ms-in__mcopy">
-                        <span className="ms-in__tag">{p.news.kicker}</span>
-                        <h2 className="ms-in__mtitle">{p.news.title}</h2>
-                        <p>{p.news.text}</p>
+                  <textarea rows={2} placeholder="Partager une actualité avec la Maison" value={draft} maxLength={2000}
+                    onChange={e => { setDraft(e.target.value); setErr('') }}
+                    onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) publish(e as unknown as React.FormEvent) }} />
+                  <div className="ms-in__cfoot">
+                    <span className="ms-in__chip">Toute la Maison</span>
+                    {err && <span className="ms-in__err" role="alert">{err}</span>}
+                  </div>
+                </form>
+
+                {feed.length ? feed.map(p => (
+                  <article key={p.id} className="ms-in__post" id={'post-' + p.id}>
+                    <span className="ms-in__av">{initial(p.author)}</span>
+                    <div className="ms-in__pbody">
+                      <div className="ms-in__phead">
+                        <b>{p.author}</b>
+                        <span>{ago(p.created_at)}</span>
+                        {p.mine && (
+                          <div className="ms-in__pop">
+                            <button type="button" className="ms-in__dots" aria-label="Options" onClick={() => setMenu(m => m === p.id ? '' : p.id)}><Icon name="more" /></button>
+                            {menu === p.id && <div className="ms-in__menu"><button type="button" onClick={() => remove(p)}>Supprimer</button></div>}
+                          </div>
+                        )}
+                      </div>
+                      <p className="ms-in__ptext">{p.body}</p>
+                      <div className="ms-in__acts">
+                        <button type="button" className={p.liked ? 'is-on' : ''} aria-pressed={p.liked} aria-label="J'aime" onClick={() => like(p)}><Icon name="heart" /></button>
+                        {p.likes > 0 && <span>{p.likes} j&apos;aime</span>}
                       </div>
                     </div>
-                  )}
-                  {!p.news && (
-                    <div className="ms-in__acts">
-                      <button type="button" className={p.liked ? 'is-on' : ''} aria-pressed={p.liked} aria-label="J'aime" onClick={() => like(p)}><Icon name="heart" /></button>
-                      {p.likes > 0 && <span>{p.likes} j&apos;aime</span>}
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-          </section>
+                  </article>
+                )) : <p className="ms-in__none">Aucune publication pour le moment. Partagez la première actualité de votre équipe.</p>}
+              </section>
 
-          <aside className="ms-in__right" data-lenis-prevent>
-            <section id="in-workspace">
-              <div className="ms-in__shead">
-                <span className="ms-in__label">Mon périmètre</span>
-                <span className="ms-in__count">{mine.length}</span>
-              </div>
-              {mine.length
-                ? <div className="ms-in__alist">{mine.map(a => <AppRow key={a.id} app={a} />)}</div>
-                : <p className="ms-in__empty">Vos applications apparaîtront ici dès que votre périmètre sera défini.</p>}
-            </section>
+              <aside className="ms-in__right" data-lenis-prevent>
+                <section className="ms-in__news" id="in-news" aria-label="Actualité" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+                  <div className="ms-in__shead">
+                    <span className="ms-in__label">Actualité</span>
+                    <span className="ms-in__count">{NEWS.length}</span>
+                  </div>
+                  <div className="ms-in__ncard">
+                    {NEWS.map((n, i) => (
+                      <article key={n.id} className={'ms-in__nslide' + (i === slide ? ' is-on' : '')} aria-hidden={i !== slide}>
+                        <Img src={n.image} />
+                        <div className="ms-in__nshade" />
+                        <div className="ms-in__ncopy">
+                          <span className="ms-in__tag">{n.kicker}</span>
+                          <h2 className="ms-in__ntitle">{n.title}</h2>
+                          <span className="ms-in__ndate">{n.date}</span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="ms-in__ntext">
+                    {NEWS.map((n, i) => <p key={n.id} className={i === slide ? 'is-on' : ''} aria-hidden={i !== slide}>{n.body}</p>)}
+                  </div>
+                  <div className="ms-in__ndots" role="tablist" aria-label="Actualités">
+                    {NEWS.map((n, i) => <button key={n.id} type="button" role="tab" aria-selected={i === slide} aria-label={n.title} className={i === slide ? 'is-on' : ''} onClick={() => setSlide(i)} />)}
+                  </div>
+                </section>
 
-            <section className="ms-in__feat">
-              <div className="ms-in__shead"><span className="ms-in__label">À venir</span></div>
-              <span className="ms-in__kick">{FEATURE.kicker}</span>
-              <h2 className="ms-in__ftitle"><span>{FEATURE.title}</span><span className="ms-it">{FEATURE.place}</span></h2>
-              <p className="ms-in__ftext">{FEATURE.text}</p>
-              <div className="ms-in__fimg"><Img src={FEATURE.image} /></div>
-            </section>
-          </aside>
+                <section className="ms-in__ws" id="in-workspace">
+                  <div className="ms-in__shead">
+                    <span className="ms-in__label">Mon périmètre</span>
+                    <span className="ms-in__count">{mine.length}</span>
+                  </div>
+                  {mine.length
+                    ? <div className="ms-in__alist">{mine.map(a => <AppRow key={a.id} app={a} />)}</div>
+                    : <p className="ms-in__empty">Vos applications apparaîtront ici dès que votre périmètre sera défini.</p>}
+                </section>
+              </aside>
+            </div>
+          </div>
         </div>
       </div>
     </main>

@@ -34,5 +34,3 @@ export const NEWS: InsideNews[] = [
   { id: 'aspen', at: '2026-12-05T09:00:00Z', kicker: 'Prochaine nuit', tags: ['Winter Edition'], date: '5 déc.', title: 'Aspen, Colorado', body: 'Les préparatifs de la Winter Edition commencent. Les plannings de chaque équipe seront partagés très prochainement.', text: 'Samedi 20 février 2027.', image: '/inside/news-aspen.jpg' },
   { id: 'inside', at: '2026-12-01T09:00:00Z', kicker: 'Inside', tags: ['Nouveau'], date: '1 déc.', title: 'Bienvenue sur Inside', body: "Inside réunit l'actualité de la Maison et tous vos outils au même endroit. Partagez ici les nouvelles de vos équipes.", text: 'Votre espace interne.', image: '/inside/news-inside.jpg' },
 ]
-
-export const FEATURE = { kicker: 'Prochaine nuit', title: 'Winter Edition', place: 'Aspen, Colorado', text: 'Samedi 20 février 2027. Retrouvez bientôt ici le planning et les consignes de chaque équipe.', image: '/inside/feature.jpg' }
