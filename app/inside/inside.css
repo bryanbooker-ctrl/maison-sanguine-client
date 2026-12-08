@@ -7,9 +7,9 @@ html body:has(.ms-in) #ms-header .ms-navigation__scroll-bg{opacity:0!important;b
 @keyframes msInUp{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 @keyframes msInWin{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 
-.ms-in__stage{--rw:60px;--gap:24px;--w:min(1400px,calc(100vw - 2 * (var(--rw) + var(--gap) + 32px)));--m:max(var(--hh),48px);position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.ms-in__stage{--rw:60px;--gap:28px;--w:min(1400px,calc(100vw - 2 * (var(--rw) + 2 * var(--gap))));--m:max(var(--hh),48px);position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 
-.ms-in__rail{position:absolute;z-index:3;top:50%;left:calc(50% - var(--w) / 2 - var(--gap) - var(--rw));width:var(--rw);transform:translateY(-50%);flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:999px;background:var(--tile);box-shadow:var(--edge);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:msInRail 1s .2s var(--e) both}
+.ms-in__rail{position:absolute;z-index:3;top:50%;left:calc((50% - var(--w) / 2 - var(--rw)) / 2);width:var(--rw);transform:translateY(-50%);flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:999px;background:var(--tile);box-shadow:var(--edge);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:msInRail 1s .2s var(--e) both}
 @keyframes msInRail{from{opacity:0;transform:translate3d(0,calc(-50% + 14px),0)}to{opacity:1;transform:translate3d(0,-50%,0)}}
 .ms-in__rail button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;transition:background .35s ease,color .35s ease}
 .ms-in__rail button svg{width:20px;height:20px}
