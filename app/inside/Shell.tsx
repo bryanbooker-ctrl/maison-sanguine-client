@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { ESSENTIALS, NEWS, ROLES, WORKSPACE } from './data'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
@@ -81,23 +82,39 @@ export const mineOf = (me: Me | null) => {
 
 const NAV: [Exclude<View, 'tool'>, string, string, string][] = [['home', 'home', 'Accueil', '/'], ['news', 'news', 'Actualité', '/#actualite'], ['apps', 'grid', 'Applications', '/#applications']]
 
-export default function InsideShell({ view, onNav, hits, rail, bare, children }: {
-  view: View
-  rail?: RailItem[]
-  bare?: boolean
-  onNav?: (v: Exclude<View, 'tool'>) => void
-  hits?: (q: string) => Hit[]
-  children: (me: Me) => React.ReactNode
-}) {
+export type Page = { view: View; rail?: RailItem[]; onNav?: (v: Exclude<View, 'tool'>) => void; hits?: (q: string) => Hit[] }
+type Ctx = { me: Me; setPage: (p: Page) => void; href: (p: string) => string; open: (p: string) => void }
+const InsideCtx = createContext<Ctx | null>(null)
+
+const INSIDE_ROUTES = ['/guest-relations']
+export const insideHref = (p: string) => {
+  if (typeof window === 'undefined' || window.location.hostname.startsWith('inside.')) return p
+  if (p === '/' || p.startsWith('/#')) return '/inside' + p.slice(1)
+  return INSIDE_ROUTES.some(r => p === r || p.startsWith(r + '/') || p.startsWith(r + '#')) ? '/inside' + p : p
+}
+
+export function useInside(page: Page) {
+  const c = useContext(InsideCtx)
+  if (!c) throw new Error('useInside outside InsideFrame')
+  const { setPage } = c
+  useEffect(() => { setPage(page) })
+  return c
+}
+
+export default function InsideFrame({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
   const [me, setMe] = useState<Me | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'forbidden'>('loading')
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState('')
   const [wx, setWx] = useState<Weather | null>(null)
+  const pageRef = useRef<Page>({ view: 'home' })
+  const [meta, setMeta] = useState<{ sig: string; view: View; rail?: Omit<RailItem, 'run'>[] }>({ sig: '', view: 'home' })
+  const [found, setFound] = useState<Hit[]>([])
 
   useEffect(() => {
     fetch('/api/inside/me', { cache: 'no-store' }).then(async r => {
-      if (r.status === 401) { window.location.href = '/auth/login?next=' + encodeURIComponent(window.location.pathname); return }
+      if (r.status === 401) { window.location.assign('/auth/login?next=' + encodeURIComponent(window.location.pathname)); return }
       if (!r.ok) { setState('forbidden'); return }
       setMe(await r.json()); setState('ok')
     }).catch(() => setState('forbidden'))
@@ -119,25 +136,47 @@ export default function InsideShell({ view, onNav, hits, rail, bare, children }:
     return () => document.removeEventListener('mousedown', close)
   }, [menu])
 
+  const setPage = useCallback((p: Page) => {
+    pageRef.current = p
+    const sig = p.view + '|' + (p.rail || []).map(r => r.id + (r.on ? '*' : '')).join(',')
+    setMeta(m => m.sig === sig ? m : { sig, view: p.view, rail: p.rail?.map(({ id, icon, label, on }) => ({ id, icon, label, on })) })
+  }, [])
+
+  const open = useCallback((p: string) => { setQ(''); setMenu(''); router.push(insideHref(p)) }, [router])
+
+  const ctx = useMemo<Ctx | null>(() => me ? { me, setPage, href: insideHref, open } : null, [me, setPage, open])
+
   const signOut = async () => {
     await createClient().auth.signOut()
-    window.location.href = '/auth/login?next=/'
+    window.location.assign('/auth/login?next=/')
   }
+
+  const view = meta.view
+  const rail = meta.rail
 
   const nav = (v: Exclude<View, 'tool'>, href: string) => {
     setQ(''); setMenu('')
-    if (onNav) onNav(v)
-    else window.location.assign(href)
+    const go = pageRef.current.onNav
+    if (go) go(v)
+    else open(href)
   }
 
-  const n = q.trim().toLowerCase()
-  const results: Hit[] = n ? [
+  const runRail = (id: string) => { setMenu(''); pageRef.current.rail?.find(r => r.id === id)?.run() }
+
+  const search = (value: string) => {
+    setQ(value)
+    const n = value.trim().toLowerCase()
+    const hits = pageRef.current.hits
+    setFound(n ? [
     ...[...ESSENTIALS, ...mineOf(me)].filter(a => (a.name + ' ' + a.text).toLowerCase().includes(n))
-      .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', href: a.href })),
+      .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', run: a.href ? () => open(a.href as string) : undefined })),
     ...NEWS.filter(x => (x.title + ' ' + x.body + ' ' + x.kicker).toLowerCase().includes(n))
-      .map(x => ({ key: 'n' + x.id, label: x.title, sub: 'Actualité', run: () => { nav('news', '/#actualite'); window.setTimeout(() => document.getElementById('news-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120) } })),
+      .map(x => ({ key: 'n' + x.id, label: x.title, sub: 'Actualité', run: () => { nav('news', '/#actualite'); window.setTimeout(() => document.getElementById('news-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160) } })),
     ...(hits ? hits(n) : []),
-  ].slice(0, 8) : []
+  ].slice(0, 8) : [])
+  }
+  const n = q.trim()
+  const results = found
 
   const role = me?.roles.includes('direction') ? 'Direction' : me?.roles[0] ? ROLES[me.roles[0]] || 'Équipe' : 'Équipe'
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -155,14 +194,13 @@ export default function InsideShell({ view, onNav, hits, rail, bare, children }:
       </section>
     </main>
   )
-
   return (
+    <InsideCtx.Provider value={ctx}>
     <main className="ms-in">
       <div className="ms-in__stage">
         <div className="ms-in__col">
           <header className="ms-in__top">
-            {bare ? <><div className="ms-in__tl" /><div className="ms-in__tc" /></> : <>
-            <div className="ms-in__tl">
+                        <div className="ms-in__tl">
               <span className={'ms-in__wx' + (wx ? ' is-on' : '')} title={wx ? `${wxLabel}, ${Math.round(wx.temp)}°` : 'Météo'}>
                 <Icon name={wxIcon} />
                 <em>{wx ? Math.round(wx.temp) + '°' : ''}</em>
@@ -177,7 +215,7 @@ export default function InsideShell({ view, onNav, hits, rail, bare, children }:
               <div className="ms-in__search">
                 <Icon name="search" />
                 <input type="search" placeholder="Rechercher" aria-label="Rechercher"
-                  value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ('') }} />
+                  value={q} onChange={e => search(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ('') }} />
                 {n && (
                   <ul className="ms-in__results" role="listbox">
                     {results.length ? results.map(r => (
@@ -191,8 +229,6 @@ export default function InsideShell({ view, onNav, hits, rail, bare, children }:
                 )}
               </div>
             </div>
-
-            </>}
 
             <div className="ms-in__tr">
               <div className="ms-in__pill">
@@ -224,19 +260,20 @@ export default function InsideShell({ view, onNav, hits, rail, bare, children }:
           </header>
 
           <div className="ms-in__main">
-            <nav className={'ms-in__rail' + (rail ? ' ms-in__rail--tall' : '')} aria-label="Navigation">
+            <nav className={'ms-in__rail' + (rail ? ' ms-in__rail--tall' : '')} style={{ '--n': (rail || NAV).length } as React.CSSProperties} aria-label="Navigation">
               {rail ? rail.map(r => (
-                <button key={r.id} type="button" className={r.on ? 'is-on' : ''} aria-label={r.label} aria-current={r.on ? 'page' : undefined} title={r.label} onClick={() => { setMenu(''); r.run() }}><Icon name={r.icon} /></button>
+                <button key={r.id} type="button" className={r.on ? 'is-on' : ''} aria-label={r.label} aria-current={r.on ? 'page' : undefined} title={r.label} onClick={() => runRail(r.id)}><Icon name={r.icon} /></button>
               )) : NAV.map(([id, icon, label, href]) => (
                 <button key={id} type="button" className={on === id ? 'is-on' : ''} aria-label={label} aria-current={view === id ? 'page' : undefined} title={label} onClick={() => nav(id, href)}><Icon name={icon} /></button>
               ))}
               <i />
               <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" /></button>
             </nav>
-            {children(me)}
+            {children}
           </div>
         </div>
       </div>
     </main>
+    </InsideCtx.Provider>
   )
 }

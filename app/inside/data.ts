@@ -22,7 +22,7 @@ export const ESSENTIALS: InsideApp[] = [
 ]
 
 export const WORKSPACE: InsideApp[] = [
-  { id: 'guests', name: 'Guest Relations', text: "Demandes d'accès et invités", icon: 'guests', href: '/admin', roles: ['direction', 'guest_relations'] },
+  { id: 'guests', name: 'Guest Relations', text: "Demandes d'accès et invités", icon: 'guests', href: '/guest-relations', roles: ['direction', 'guest_relations'] },
   { id: 'finance', name: 'Finance', text: 'Chiffres et paiements', icon: 'chart', roles: ['direction', 'finance'] },
   { id: 'academy', name: 'Academy', text: 'Formations par poste', icon: 'academy', roles: ['direction', 'guest_relations', 'security', 'hosting', 'service'] },
   { id: 'orders', name: 'Orders', text: 'Passer et suivre les commandes', icon: 'box', roles: ['direction', 'finance', 'service', 'technical'] },

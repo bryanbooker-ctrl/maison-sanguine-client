@@ -135,10 +135,15 @@ export async function middleware(request: NextRequest) {
   if (host.startsWith('inside.')) {
     if (path === '/') return go('/inside')
     if (path === '/inside') return to('/')
+    if (path.startsWith('/inside/')) return to(path.slice(7))
+    if (path === '/admin') return to('/guest-relations')
+    if (path === '/guest-relations' || path.startsWith('/guest-relations/')) return go('/inside' + path)
   }
 
   if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/inside') return to('/', 'https://inside.maisonsanguine.com')
-  if (/^(www\.)?maisonsanguine\.com$/.test(host) && (path === '/admin' || path.startsWith('/admin/'))) return to(path, 'https://inside.maisonsanguine.com')
+  if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/admin') return to('/guest-relations', 'https://inside.maisonsanguine.com')
+  if (/^(www\.)?maisonsanguine\.com$/.test(host) && path.startsWith('/admin/')) return to(path, 'https://inside.maisonsanguine.com')
+  if (/^(www\.)?maisonsanguine\.com$/.test(host) && path.startsWith('/inside/')) return to(path.slice(7), 'https://inside.maisonsanguine.com')
 
   if (host.startsWith('msarchives.')) {
     if (path === '/') return go('/msarchives')

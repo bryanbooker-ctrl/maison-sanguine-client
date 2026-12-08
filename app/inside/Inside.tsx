@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { ESSENTIALS, NEWS, type InsideApp } from './data'
-import InsideShell, { Icon, Img, initial, mineOf, type Hit } from './Shell'
+import Link from 'next/link'
+import { Icon, Img, initial, insideHref, mineOf, useInside, type Hit } from './Shell'
 
 type Post = { id: string; author: string; email?: string; body: string; created_at: string; likes: number; liked: boolean; mine: boolean }
 type View = 'home' | 'news' | 'apps'
@@ -27,7 +28,7 @@ function Row({ app }: { app: InsideApp }) {
     </>
   )
   return app.href
-    ? <a className="ms-in__row" href={app.href}>{inner}</a>
+    ? <Link className="ms-in__row" href={insideHref(app.href)}>{inner}</Link>
     : <span className="ms-in__row is-soon" aria-disabled="true">{inner}</span>
 }
 
@@ -36,7 +37,7 @@ function AppRow({ app }: { app: InsideApp }) {
     <div className={'ms-in__arow' + (app.href ? '' : ' is-soon')}>
       <span className="ms-in__rico"><Icon name={app.icon} /></span>
       <span className="ms-in__rtxt"><b>{app.name}</b><span>{app.text}</span></span>
-      {app.href ? <a className="ms-in__open" href={app.href}>Ouvrir</a> : <span className="ms-in__open is-soon">Bientôt</span>}
+      {app.href ? <Link className="ms-in__open" href={insideHref(app.href)}>Ouvrir</Link> : <span className="ms-in__open is-soon">Bientôt</span>}
     </div>
   )
 }
@@ -50,7 +51,7 @@ function AppTile({ app }: { app: InsideApp }) {
     </>
   )
   return app.href
-    ? <a className="ms-in__tile" href={app.href}>{inner}</a>
+    ? <Link className="ms-in__tile" href={insideHref(app.href)}>{inner}</Link>
     : <div className="ms-in__tile is-soon" aria-disabled="true">{inner}</div>
 }
 
@@ -130,11 +131,11 @@ export default function Inside() {
     if (r && r.ok) setPosts(list => list.filter(x => x.id !== p.id))
   }
 
+  const { me } = useInside({ view, onNav: go, hits })
+  const mine = mineOf(me)
+
   return (
-    <InsideShell view={view} onNav={go} hits={hits}>
-      {me => {
-        const mine = mineOf(me)
-        return <>
+        <>
             {view === 'home' && <div className="ms-in__win" id="in-home">
               <aside className="ms-in__left" data-lenis-prevent>
                 <section className={'ms-in__grp' + (open ? ' is-open' : '')} id="in-essentials">
@@ -276,7 +277,5 @@ export default function Inside() {
               </div>
             )}
         </>
-      }}
-    </InsideShell>
   )
 }
