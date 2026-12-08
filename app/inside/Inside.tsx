@@ -121,7 +121,7 @@ export default function Inside() {
   }, [me])
 
   const feed = useMemo<Post[]>(() => {
-    const house: Post[] = NEWS.map(n => ({ id: 'n-' + n.id, author: 'Maison Sanguine', body: n.body, created_at: n.at, likes: 0, liked: false, mine: false, news: n }))
+    const house: Post[] = NEWS.slice(1).map(n => ({ id: 'n-' + n.id, author: 'Maison Sanguine', body: n.body, created_at: n.at, likes: 0, liked: false, mine: false, news: n }))
     return [...posts, ...house].sort((a, b) => b.created_at.localeCompare(a.created_at))
   }, [posts])
 
@@ -172,6 +172,7 @@ export default function Inside() {
     window.location.href = '/auth/login?next=/'
   }
 
+  const top = NEWS[0]
   const role = me?.roles.includes('direction') ? 'Direction' : me?.roles[0] ? ROLES[me.roles[0]] || 'Équipe' : 'Équipe'
 
   if (state === 'loading') return <main className="ms-in" aria-busy="true" />
@@ -230,6 +231,19 @@ export default function Inside() {
           </aside>
 
           <section className="ms-in__feed" id="in-feed" aria-label="Actualité de la Maison" data-lenis-prevent>
+            {top && (
+              <article className="ms-in__une" aria-label="À la une">
+                <Img src={top.image} />
+                <div className="ms-in__ushade" />
+                <div className="ms-in__ucopy">
+                  <div className="ms-in__utags"><span className="ms-in__tag ms-in__tag--white">À la une</span><span className="ms-in__tag">{top.kicker}</span></div>
+                  <h2 className="ms-in__utitle">{top.title}</h2>
+                  <p>{top.body}</p>
+                  <span className="ms-in__udate">{top.date}</span>
+                </div>
+              </article>
+            )}
+
             <form className="ms-in__compose" onSubmit={publish}>
               <div className="ms-in__chead">
                 <span className="ms-in__av">{initial(me?.first)}</span>
