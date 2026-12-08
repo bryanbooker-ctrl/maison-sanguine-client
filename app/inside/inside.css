@@ -202,7 +202,46 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-in__ttxt b{font-size:15px;font-weight:500}
 .ms-in__ttxt span{font-size:13px;font-weight:300;line-height:1.45;color:var(--mute)}
 
+.ms-gr__head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 26px}
+.ms-gr__head .ms-in__phd{margin:0}
+.ms-gr__sel{position:relative;display:flex;align-items:center}
+.ms-gr__sel select{height:44px;min-width:240px;padding:0 44px 0 18px;border:0;border-radius:999px;background:var(--tile);box-shadow:var(--edge);color:#fff;font:inherit;font-size:14px;font-weight:400;outline:none;-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .3s ease}
+.ms-gr__sel select:hover,.ms-gr__sel select:focus{background:var(--tile2)}
+.ms-gr__sel select option{color:#111;background:#fff}
+.ms-gr__sel svg{position:absolute;right:16px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.ms-gr__tabs{display:flex;gap:8px;margin:0 0 24px;overflow-x:auto;scrollbar-width:none;animation:msInUp .9s .05s var(--e) both}
+.ms-gr__tabs::-webkit-scrollbar{display:none}
+.ms-gr__tabs button{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--tile);box-shadow:var(--edge);color:rgba(255,255,255,.7);font:inherit;font-size:13px;cursor:pointer;transition:background .35s ease,color .35s ease}
+.ms-gr__tabs button span{font-size:12px;color:var(--mute);transition:color .35s ease}
+.ms-gr__tabs button:hover{background:var(--tile2);color:#fff}
+.ms-gr__tabs button.is-on{background:#fff;color:#111}
+.ms-gr__tabs button.is-on span{color:rgba(0,0,0,.5)}
+.ms-gr__msg{margin:0 0 20px;padding:14px 18px;border-radius:18px;background:var(--tile2);box-shadow:var(--edge);font-size:14px;line-height:1.5}
+.ms-gr__list{display:flex;flex-direction:column;gap:14px}
+.ms-gr__card{display:grid;grid-template-columns:minmax(220px,.8fr) 2fr;gap:20px 36px;padding:26px 28px;border-radius:26px;background:var(--tile);box-shadow:var(--edge);animation:msInUp .9s .1s var(--e) both}
+.ms-gr__who{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.ms-gr__kick{font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.ms-gr__name{margin:10px 0 14px;font-weight:300;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+.ms-gr__status{padding:6px 12px;border-radius:999px;background:var(--tile2);font-size:12px;color:rgba(255,255,255,.85)}
+.ms-gr__status.is-paid{background:#fff;color:#111}
+.ms-gr__status.is-declined,.ms-gr__status.is-expired{color:var(--mute)}
+.ms-gr__info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;margin:0}
+.ms-gr__info dt{margin:0 0 5px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.ms-gr__info dd{margin:0;font-size:14px;font-weight:300;line-height:1.4;word-break:break-word}
+.ms-gr__info a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+.ms-gr__code{letter-spacing:.08em}
+.ms-gr__flag{grid-column:1/-1;margin:0;padding:12px 16px;border-radius:16px;background:rgba(255,138,126,.1);box-shadow:inset 0 0 0 1px rgba(255,138,126,.22);font-size:13px;line-height:1.5;color:#ffc2bb}
+.ms-gr__act{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:18px 0 0;box-shadow:inset 0 1px 0 var(--sep)}
+.ms-gr__ask{margin-right:auto;font-size:14px;color:rgba(255,255,255,.8)}
+.ms-gr__btn{height:42px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .4s var(--e),background .3s ease,opacity .3s ease}
+.ms-gr__btn:hover{transform:scale(1.03)}
+.ms-gr__btn:disabled{opacity:.5;cursor:default;transform:none}
+.ms-gr__btn--line{background:var(--tile2);color:#fff;box-shadow:var(--edge)}
+.ms-gr__deny{padding:24px 26px;border-radius:24px;background:var(--tile);box-shadow:var(--edge)}
+.ms-gr__deny p{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--mute)}
+
 @media (max-width:1280px){
+  .ms-gr__info{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ms-in__stage{--cl:260px;--cr:280px;--fp:26px;--tlp:36px}
   .ms-in__left{padding:30px 18px 24px 24px}
   .ms-in__right{padding:28px 22px 24px}
@@ -225,6 +264,9 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
   .ms-in__rail i{width:1px;height:20px;margin:0 2px}
   .ms-in__drop{position:fixed;top:90px;left:16px;right:16px;min-width:0}
   .ms-in__post{padding:20px 0}
+  .ms-gr__card{grid-template-columns:1fr;padding:20px}
+  .ms-gr__info{grid-template-columns:1fr 1fr}
+  .ms-gr__sel,.ms-gr__sel select{width:100%}
   .ms-in__win--page{height:auto}
   .ms-in__page{height:auto;padding:26px 18px 30px;overflow:visible}
   .ms-in__hero{min-height:420px;padding:22px 20px;border-radius:22px}

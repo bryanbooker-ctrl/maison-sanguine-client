@@ -138,6 +138,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/inside') return to('/', 'https://inside.maisonsanguine.com')
+  if (/^(www\.)?maisonsanguine\.com$/.test(host) && (path === '/admin' || path.startsWith('/admin/'))) return to(path, 'https://inside.maisonsanguine.com')
 
   if (host.startsWith('msarchives.')) {
     if (path === '/') return go('/msarchives')
