@@ -7,6 +7,7 @@ import './inside.css'
 
 export type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null }
 export type View = 'home' | 'news' | 'apps' | 'tool'
+export type RailItem = { id: string; icon: string; label: string; on: boolean; run: () => void }
 export type Hit = { key: string; label: string; sub: string; href?: string; run?: () => void }
 type Weather = { temp: number; symbol: string }
 
@@ -31,6 +32,8 @@ const ICONS: Record<string, React.ReactNode> = {
   search: <><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></>,
   more: <><circle cx="6" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18" cy="12" r="1.2" /></>,
   heart: <><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></>,
+  inbox: <><path d="M4 13.5 6.4 5.6A1.5 1.5 0 0 1 7.8 4.5h8.4a1.5 1.5 0 0 1 1.4 1.1L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z" /><path d="M4 13.5h4.5l1 2h5l1-2H20" /></>,
+  arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
   chevron: <><path d="m6.5 9.5 5.5 5.5 5.5-5.5" /></>,
   sun: <><circle cx="12" cy="12" r="3.8" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
   moon: <><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z" /></>,
@@ -78,8 +81,10 @@ export const mineOf = (me: Me | null) => {
 
 const NAV: [Exclude<View, 'tool'>, string, string, string][] = [['home', 'home', 'Accueil', '/'], ['news', 'news', 'Actualité', '/#actualite'], ['apps', 'grid', 'Applications', '/#applications']]
 
-export default function InsideShell({ view, onNav, hits, children }: {
+export default function InsideShell({ view, onNav, hits, rail, bare, children }: {
   view: View
+  rail?: RailItem[]
+  bare?: boolean
   onNav?: (v: Exclude<View, 'tool'>) => void
   hits?: (q: string) => Hit[]
   children: (me: Me) => React.ReactNode
@@ -156,6 +161,7 @@ export default function InsideShell({ view, onNav, hits, children }: {
       <div className="ms-in__stage">
         <div className="ms-in__col">
           <header className="ms-in__top">
+            {bare ? <><div className="ms-in__tl" /><div className="ms-in__tc" /></> : <>
             <div className="ms-in__tl">
               <span className={'ms-in__wx' + (wx ? ' is-on' : '')} title={wx ? `${wxLabel}, ${Math.round(wx.temp)}°` : 'Météo'}>
                 <Icon name={wxIcon} />
@@ -185,6 +191,8 @@ export default function InsideShell({ view, onNav, hits, children }: {
                 )}
               </div>
             </div>
+
+            </>}
 
             <div className="ms-in__tr">
               <div className="ms-in__pill">
@@ -216,8 +224,10 @@ export default function InsideShell({ view, onNav, hits, children }: {
           </header>
 
           <div className="ms-in__main">
-            <nav className="ms-in__rail" aria-label="Navigation">
-              {NAV.map(([id, icon, label, href]) => (
+            <nav className={'ms-in__rail' + (rail ? ' ms-in__rail--tall' : '')} aria-label="Navigation">
+              {rail ? rail.map(r => (
+                <button key={r.id} type="button" className={r.on ? 'is-on' : ''} aria-label={r.label} aria-current={r.on ? 'page' : undefined} title={r.label} onClick={() => { setMenu(''); r.run() }}><Icon name={r.icon} /></button>
+              )) : NAV.map(([id, icon, label, href]) => (
                 <button key={id} type="button" className={on === id ? 'is-on' : ''} aria-label={label} aria-current={view === id ? 'page' : undefined} title={label} onClick={() => nav(id, href)}><Icon name={icon} /></button>
               ))}
               <i />

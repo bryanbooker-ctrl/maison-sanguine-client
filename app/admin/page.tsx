@@ -46,6 +46,7 @@ export default function AdminPage() {
   const [confirm, setConfirm] = useState<{ id: string; action: 'accept' | 'decline' } | null>(null)
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
+  const [view, setView] = useState<'overview' | 'requests'>('overview')
 
   const load = async () => {
     const res = await fetch('/api/admin/admissions', { cache: 'no-store' }).catch(() => null)
@@ -56,6 +57,22 @@ export default function AdminPage() {
     setState('ok')
   }
   useEffect(() => { Promise.resolve().then(load) }, [])
+
+  useEffect(() => {
+    const sync = () => setView(window.location.hash === '#demandes' ? 'requests' : 'overview')
+    const raf = window.requestAnimationFrame(sync)
+    window.addEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => { window.cancelAnimationFrame(raf); window.removeEventListener('popstate', sync); window.removeEventListener('hashchange', sync) }
+  }, [])
+
+  const show = (v: 'overview' | 'requests', f?: Filter, ed?: string) => {
+    window.history.pushState(null, '', v === 'requests' ? '#demandes' : window.location.pathname)
+    setView(v)
+    if (f) setFilter(f)
+    if (ed !== undefined) setEdition(ed)
+    setConfirm(null)
+  }
 
   const act = async (id: string, action: 'accept' | 'decline') => {
     setBusy(id); setMsg('')
@@ -73,9 +90,45 @@ export default function AdminPage() {
   const count = (f: Filter) => rows.filter(r => (f === 'all' || r.status === f) && scope(r)).length
   const list = rows.filter(r => (filter === 'all' || r.status === filter) && scope(r))
 
+  const by = (st: Admission['status']) => rows.filter(r => r.status === st)
+  const pending = by('pending'), awaiting = by('accepted'), paid = by('paid'), declined = by('declined'), expired = by('expired')
+  const nextPay = awaiting.map(r => r.pay_by).filter((d): d is string => !!d).sort()[0]
+  const today = new Date().toISOString().slice(0, 10)
+  const next = Object.values(eds).filter(e => e.edition_date && e.edition_date >= today).sort((a, b) => (a.edition_date || '').localeCompare(b.edition_date || ''))[0]
+  const flagged = [...pending, ...awaiting].filter(r => history(r, rows).length)
+  const names = (l: Admission[]) => l.slice(0, 3).map(r => [r.first_name, r.last_name].filter(Boolean).join(' ')).join(', ')
+  const tiles: { key: string; label: string; big: string; sub: string; go: () => void }[] = [
+    { key: 'pending', label: 'Demandes en attente', big: String(pending.length), sub: pending.length ? names(pending) : 'Aucune demande en attente.', go: () => show('requests', 'pending', '') },
+    { key: 'awaiting', label: 'Paiements en attente', big: String(awaiting.length), sub: nextPay ? `Prochaine échéance le ${fmtTime(nextPay)}` : 'Aucun paiement en attente.', go: () => show('requests', 'accepted', '') },
+    { key: 'paid', label: 'Invités confirmés', big: String(paid.length), sub: plural(paid.reduce((n, r) => n + (r.places || 1), 0), 'place réservée', 'places réservées'), go: () => show('requests', 'paid', '') },
+    { key: 'next', label: 'Prochaine nuit', big: next ? next.name : 'À venir', sub: next ? `${fmt(next.edition_date as string)} · ${plural(rows.filter(r => r.edition_slug === next.slug && r.status === 'paid').length, 'confirmé', 'confirmés')} · ${rows.filter(r => r.edition_slug === next.slug && r.status === 'pending').length} en attente` : 'Aucune nuit programmée.', go: () => show('requests', 'all', next?.slug || '') },
+    { key: 'closed', label: 'Refusées et expirées', big: String(declined.length + expired.length), sub: `${plural(declined.length, 'refusée', 'refusées')} · ${plural(expired.length, 'expirée', 'expirées')}`, go: () => show('requests', 'declined', '') },
+    { key: 'flags', label: "Points d'attention", big: String(flagged.length), sub: flagged.length ? `À vérifier : ${names(flagged)}` : 'Rien à signaler.', go: () => show('requests', flagged.some(r => r.status === 'pending') ? 'pending' : 'accepted', '') },
+  ]
+
   return (
-    <InsideShell view="tool">
-      {() => (
+    <InsideShell view="tool" bare rail={[
+      { id: 'inside', icon: 'home', label: 'Retour à Inside', on: false, run: () => window.location.assign('/') },
+      { id: 'overview', icon: 'grid', label: "Vue d'ensemble", on: view === 'overview', run: () => show('overview') },
+      { id: 'requests', icon: 'inbox', label: 'Demandes', on: view === 'requests', run: () => show('requests') },
+    ]}>
+      {() => view === 'overview' ? (
+        <div className="ms-in__win ms-gr__board" aria-label="Guest Relations">
+          {state === 'forbidden' ? (
+            <div className="ms-gr__deny ms-gr__deny--board">
+              <span className="ms-in__label">Accès réservé</span>
+              <p>Guest Relations est réservé à la Direction et à l&apos;équipe Guest Relations. Si vous pensez devoir y accéder, contactez la Direction.</p>
+            </div>
+          ) : tiles.map((t, i) => (
+            <button key={t.key} type="button" className={'ms-gr__tile is-' + t.key} style={{ animationDelay: `${.06 * i}s` }} onClick={t.go} disabled={state !== 'ok'}>
+              <span className="ms-gr__tlabel">{t.label}</span>
+              <span className={'ms-gr__big' + (t.key === 'next' ? ' is-text' : '')}>{state === 'ok' ? t.big : ''}</span>
+              <span className="ms-gr__tsub">{state === 'ok' ? t.sub : 'Chargement'}</span>
+              <span className="ms-gr__tgo"><Icon name="arrow" /></span>
+            </button>
+          ))}
+        </div>
+      ) : (
         <div className="ms-in__win ms-in__win--page">
           <section className="ms-in__page" aria-label="Guest Relations" data-lenis-prevent>
             <div className="ms-gr__head">
