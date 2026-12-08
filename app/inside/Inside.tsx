@@ -232,7 +232,7 @@ export default function Inside() {
                 <em>{wx ? Math.round(wx.temp) + '°' : ''}</em>
               </span>
               <div className="ms-in__greet">
-                <h1><span>Bonjour</span> <span className="ms-it">{me?.first}</span></h1>
+                <h1>Bonjour {me?.first}</h1>
                 <p>{today}</p>
               </div>
             </div>
@@ -359,13 +359,11 @@ export default function Inside() {
                         <div className="ms-in__ncopy">
                           <span className="ms-in__tag">{n.kicker}</span>
                           <h2 className="ms-in__ntitle">{n.title}</h2>
+                          <p>{n.body}</p>
                           <span className="ms-in__ndate">{n.date}</span>
                         </div>
                       </article>
                     ))}
-                  </div>
-                  <div className="ms-in__ntext">
-                    {NEWS.map((n, i) => <p key={n.id} className={i === slide ? 'is-on' : ''} aria-hidden={i !== slide}>{n.body}</p>)}
                   </div>
                   <div className="ms-in__ndots" role="tablist" aria-label="Actualités">
                     {NEWS.map((n, i) => <button key={n.id} type="button" role="tab" aria-selected={i === slide} aria-label={n.title} className={i === slide ? 'is-on' : ''} onClick={() => setSlide(i)} />)}
