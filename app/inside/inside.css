@@ -129,7 +129,7 @@ a.ms-in__open:hover{transform:scale(1.04)}
 .ms-in__wx.is-on{color:#fff}
 .ms-in__wx.is-on em{opacity:1}
 .ms-in__greet{min-width:0}
-.ms-in__greet h1{margin:0;overflow:hidden;font-family:var(--ms-font);font-weight:300;font-size:22px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}
+.ms-in__greet h1{margin:0;overflow:hidden;font-family:var(--ms-font);font-weight:300;font-size:19px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}
 .ms-in__greet p{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .ms-in__tc{padding:0 var(--fp)}
 .ms-in__tr{display:flex;justify-content:flex-end}
@@ -206,7 +206,7 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
   .ms-in__stage{--cl:260px;--cr:280px;--fp:26px;--tlp:36px}
   .ms-in__left{padding:30px 18px 24px 24px}
   .ms-in__right{padding:28px 22px 24px}
-  .ms-in__greet h1{font-size:19px}
+  .ms-in__greet h1{font-size:17px}
 }
 @media (max-width:1024px){
   .ms-in__stage{position:static;display:block;padding:20px 10px 110px}
