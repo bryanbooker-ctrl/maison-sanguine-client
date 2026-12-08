@@ -132,6 +132,13 @@ export async function middleware(request: NextRequest) {
   if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/about/initiative') return to('/', 'https://initiative.maisonsanguine.com')
   if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/about/initiative/about') return to('/about', 'https://initiative.maisonsanguine.com')
 
+  if (host.startsWith('inside.')) {
+    if (path === '/') return go('/inside')
+    if (path === '/inside') return to('/')
+  }
+
+  if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/inside') return to('/', 'https://inside.maisonsanguine.com')
+
   if (host.startsWith('msarchives.')) {
     if (path === '/') return go('/msarchives')
     if (path === '/explore' || path === '/about') return go('/msarchives' + path)
