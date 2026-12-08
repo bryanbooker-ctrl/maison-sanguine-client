@@ -30,7 +30,7 @@ html body:has(.ms-in) #ms-header .ms-navigation__scroll-bg{opacity:0!important;b
 .ms-in__h{margin:0;font-family:var(--ms-font);font-weight:200;text-transform:uppercase;font-size:clamp(30px,2.3vw,42px);line-height:1.02;letter-spacing:-.03em}
 .ms-in__h span{display:block}
 .ms-in__h .ms-it{font-style:italic;font-weight:300}
-.ms-in__label{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+.ms-in__label{font-size:16px;font-weight:400;letter-spacing:-.01em;color:#fff}
 .ms-in__label em{font-style:normal;margin-left:6px;color:var(--mute)}
 
 .ms-in__search{position:relative;display:flex;align-items:center}
@@ -131,7 +131,7 @@ a.ms-in__open:hover{transform:scale(1.04)}
 .ms-in__wx.is-on{color:#fff}
 .ms-in__wx.is-on em{opacity:1}
 .ms-in__greet{min-width:0}
-.ms-in__greet h1{margin:0;overflow:hidden;font-family:var(--ms-font);font-weight:200;text-transform:uppercase;font-size:22px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}
+.ms-in__greet h1{margin:0;overflow:hidden;font-family:var(--ms-font);font-weight:300;font-size:22px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}
 .ms-in__greet p{margin:6px 0 0;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .ms-in__tc{padding:0 var(--fp)}
 .ms-in__tr{display:flex;justify-content:flex-end}
@@ -161,7 +161,7 @@ a.ms-in__open:hover{transform:scale(1.04)}
 .ms-in__nshade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0,rgba(0,0,0,.35) 50%,rgba(0,0,0,0) 85%)}
 .ms-in__ncopy{position:absolute;left:20px;right:20px;bottom:18px;transform:translate3d(0,10px,0);transition:transform 1.1s var(--e)}
 .ms-in__nslide.is-on .ms-in__ncopy{transform:none}
-.ms-in__ntitle{margin:12px 0 8px;font-weight:200;text-transform:uppercase;font-size:21px;line-height:1.04;letter-spacing:-.03em}
+.ms-in__ntitle{margin:12px 0 8px;font-weight:300;font-size:22px;line-height:1.1;letter-spacing:-.02em}
 .ms-in__ncopy p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 12px;font-size:12.5px;font-weight:300;line-height:1.5;color:rgba(255,255,255,.8)}
 .ms-in__ndate{display:block;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .ms-in__ndots{display:flex;gap:6px;margin:16px 0 0}
