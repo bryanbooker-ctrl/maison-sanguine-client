@@ -8,6 +8,10 @@ import './inside.css'
 type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null }
 type Post = { id: string; author: string; email?: string; body: string; created_at: string; likes: number; liked: boolean; mine: boolean }
 type Weather = { temp: number; symbol: string }
+type View = 'home' | 'news' | 'apps'
+
+const HASH: Record<View, string> = { home: '', news: 'actualite', apps: 'applications' }
+const fromHash = (): View => { const h = window.location.hash.slice(1); return h === HASH.news ? 'news' : h === HASH.apps ? 'apps' : 'home' }
 
 const ICONS: Record<string, React.ReactNode> = {
   user: <><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" /></>,
@@ -94,18 +98,31 @@ function Row({ app }: { app: InsideApp }) {
 function AppRow({ app }: { app: InsideApp }) {
   return (
     <div className={'ms-in__arow' + (app.href ? '' : ' is-soon')}>
-      <span className="ms-in__aico"><Icon name={app.icon} /></span>
+      <span className="ms-in__rico"><Icon name={app.icon} /></span>
       <span className="ms-in__rtxt"><b>{app.name}</b><span>{app.text}</span></span>
       {app.href ? <a className="ms-in__open" href={app.href}>Ouvrir</a> : <span className="ms-in__open is-soon">Bientôt</span>}
     </div>
   )
 }
 
+function AppTile({ app }: { app: InsideApp }) {
+  const inner = (
+    <>
+      <span className="ms-in__rico"><Icon name={app.icon} /></span>
+      <span className="ms-in__ttxt"><b>{app.name}</b><span>{app.text}</span></span>
+      <span className={'ms-in__open' + (app.href ? '' : ' is-soon')}>{app.href ? 'Ouvrir' : 'Bientôt'}</span>
+    </>
+  )
+  return app.href
+    ? <a className="ms-in__tile" href={app.href}>{inner}</a>
+    : <div className="ms-in__tile is-soon" aria-disabled="true">{inner}</div>
+}
+
 export default function Inside() {
   const [me, setMe] = useState<Me | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'forbidden'>('loading')
   const [q, setQ] = useState('')
-  const [nav, setNav] = useState('home')
+  const [view, setView] = useState<View>('home')
   const [open, setOpen] = useState(true)
   const [menu, setMenu] = useState('')
   const [posts, setPosts] = useState<Post[]>([])
@@ -167,14 +184,26 @@ export default function Inside() {
     return [...apps, ...news, ...pub].slice(0, 8)
   }, [q, mine, feed])
 
-  const go = (id: string) => {
-    setNav(id)
-    if (id === 'essentials') setOpen(true)
-    const el = document.getElementById('in-' + id)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  useEffect(() => {
+    const sync = () => setView(fromHash())
+    const raf = window.requestAnimationFrame(sync)
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => { window.cancelAnimationFrame(raf); window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
+  }, [])
+
+  const go = (v: View) => {
+    setMenu('')
+    if (v === 'home') window.history.pushState(null, '', window.location.pathname + window.location.search)
+    else window.history.pushState(null, '', '#' + HASH[v])
+    setView(v)
   }
 
-  const showNews = (i: number) => { setSlide(i); setQ(''); go('news') }
+  const showNews = (i: number) => {
+    setQ('')
+    go('news')
+    window.setTimeout(() => document.getElementById('news-' + NEWS[i]?.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+  }
 
   const publish = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -287,14 +316,14 @@ export default function Inside() {
 
           <div className="ms-in__main">
             <nav className="ms-in__rail" aria-label="Navigation">
-              {[['home', 'home', 'Accueil'], ['news', 'news', 'Actualité'], ['essentials', 'grid', 'Essentiels'], ['workspace', 'star', 'Mon périmètre']].map(([id, icon, label]) => (
-                <button key={id} type="button" className={nav === id ? 'is-on' : ''} aria-label={label} title={label} onClick={() => go(id)}><Icon name={icon} /></button>
+              {([['home', 'home', 'Accueil'], ['news', 'news', 'Actualité'], ['apps', 'grid', 'Applications']] as [View, string, string][]).map(([id, icon, label]) => (
+                <button key={id} type="button" className={view === id ? 'is-on' : ''} aria-label={label} aria-current={view === id ? 'page' : undefined} title={label} onClick={() => go(id)}><Icon name={icon} /></button>
               ))}
               <i />
               <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={signOut}><Icon name="out" /></button>
             </nav>
 
-            <div className="ms-in__win" id="in-home">
+            {view === 'home' && <div className="ms-in__win" id="in-home">
               <aside className="ms-in__left" data-lenis-prevent>
                 <section className={'ms-in__grp' + (open ? ' is-open' : '')} id="in-essentials">
                   <button type="button" className="ms-in__ghead" aria-expanded={open} onClick={() => setOpen(o => !o)}>
@@ -351,7 +380,7 @@ export default function Inside() {
                     <span className="ms-in__label">Actualité</span>
                     <span className="ms-in__count">{NEWS.length}</span>
                   </div>
-                  <div className="ms-in__ncard">
+                  <div className="ms-in__ncard" role="button" tabIndex={0} aria-label="Voir l’actualité" onClick={() => showNews(slide)} onKeyDown={e => { if (e.key === 'Enter') showNews(slide) }}>
                     {NEWS.map((n, i) => (
                       <article key={n.id} className={'ms-in__nslide' + (i === slide ? ' is-on' : '')} aria-hidden={i !== slide}>
                         <Img src={n.image} />
@@ -380,9 +409,63 @@ export default function Inside() {
                     : <p className="ms-in__empty">Vos applications apparaîtront ici dès que votre périmètre sera défini.</p>}
                 </section>
               </aside>
-            </div>
+            </div>}
+
+            {view === 'news' && (
+              <div className="ms-in__win ms-in__win--page">
+                <section className="ms-in__page" aria-label="Actualité" data-lenis-prevent>
+                  <div className="ms-in__phd">
+                    <h2 className="ms-in__ptitle">Actualité</h2>
+                    <span className="ms-in__count">{NEWS.length}</span>
+                  </div>
+                  {NEWS[0] && (
+                    <article className="ms-in__hero" id={'news-' + NEWS[0].id}>
+                      <Img src={NEWS[0].image} />
+                      <div className="ms-in__hshade" />
+                      <div className="ms-in__hcopy">
+                        <div className="ms-in__htags"><span className="ms-in__tag ms-in__tag--white">À la une</span><span className="ms-in__tag">{NEWS[0].kicker}</span></div>
+                        <h3 className="ms-in__htitle">{NEWS[0].title}</h3>
+                        <p>{NEWS[0].body}</p>
+                        <span className="ms-in__ndate">{NEWS[0].date}</span>
+                      </div>
+                    </article>
+                  )}
+                  {NEWS.length > 1 && <>
+                    <div className="ms-in__shead ms-in__shead--page"><span className="ms-in__label">Dernières actualités</span></div>
+                    <div className="ms-in__ngrid">
+                      {NEWS.slice(1).map(n => (
+                        <article key={n.id} className="ms-in__ncell" id={'news-' + n.id}>
+                          <div className="ms-in__nimg"><Img src={n.image} /><span className="ms-in__tag">{n.kicker}</span></div>
+                          <h3>{n.title}</h3>
+                          <p>{n.body}</p>
+                          <span className="ms-in__ndate">{n.date}</span>
+                        </article>
+                      ))}
+                    </div>
+                  </>}
+                </section>
+              </div>
+            )}
+
+            {view === 'apps' && (
+              <div className="ms-in__win ms-in__win--page">
+                <section className="ms-in__page" aria-label="Applications" data-lenis-prevent>
+                  <div className="ms-in__phd">
+                    <h2 className="ms-in__ptitle">Applications</h2>
+                    <span className="ms-in__count">{ESSENTIALS.length + mine.length}</span>
+                  </div>
+                  {([['Essentiels', ESSENTIALS], ['Mon périmètre', mine]] as [string, InsideApp[]][]).filter(([, list]) => list.length).map(([title, list]) => (
+                    <div key={title} className="ms-in__agroup">
+                      <div className="ms-in__shead ms-in__shead--page"><span className="ms-in__label">{title}</span><span className="ms-in__count">{list.length}</span></div>
+                      <div className="ms-in__agrid">{list.map(a => <AppTile key={a.id} app={a} />)}</div>
+                    </div>
+                  ))}
+                </section>
+              </div>
+            )}
           </div>
         </div>
+
       </div>
     </main>
   )
