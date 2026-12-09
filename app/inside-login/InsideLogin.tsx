@@ -93,7 +93,6 @@ export default function InsideLogin() {
 
           {step === 'login' && <>
             <h1 className="ms-lg__title">Inside</h1>
-            <p className="ms-lg__text">Connectez-vous avec l&apos;adresse professionnelle et le mot de passe qui vous ont été remis.</p>
             <form onSubmit={login} className="ms-lg__form">
               <Field label="Adresse e-mail" type="email" auto="username" value={email} onChange={v => { setEmail(v); setError('') }} />
               <Field label="Mot de passe" type="password" auto="current-password" value={password} onChange={v => { setPassword(v); setError('') }} show={show === 'p'} onShow={() => toggle('p')} />
