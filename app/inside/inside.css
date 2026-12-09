@@ -245,7 +245,7 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-gr__deny{padding:24px 26px;border-radius:24px;background:var(--tile);box-shadow:var(--edge)}
 .ms-gr__deny p{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--mute)}
 
-.ms-gr__board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;padding:14px}
+.ms-gr__board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;padding:14px}
 .ms-gr__tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-width:0;padding:28px 30px;border:0;border-radius:24px;background:var(--tile);box-shadow:var(--edge);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .45s ease,transform .7s var(--e);animation:msInUp 1s var(--e) both}
 .ms-gr__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-gr__tile:disabled{cursor:default;transform:none}
@@ -274,12 +274,6 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-gr__stats .is-alert b{color:#ffc2bb}
 .ms-gr__deny--board{grid-column:1/-1;grid-row:1/-1;align-self:center;justify-self:center;max-width:520px}
 
-@media (max-width:1500px){
-  .ms-gr__mod.is-main .ms-gr__mtext{display:none}
-  .ms-gr__stats{grid-template-columns:1fr 1fr;margin-top:12px}
-  .ms-gr__stats button{flex-direction:row;align-items:baseline;gap:8px;padding:8px 12px}
-  .ms-gr__stats b{font-size:18px}
-}
 @media (max-width:1280px){
   .ms-gr__info{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ms-in__stage{--cl:260px;--cr:280px;--fp:26px;--tlp:36px}

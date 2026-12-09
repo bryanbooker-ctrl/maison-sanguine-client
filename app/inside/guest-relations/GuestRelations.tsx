@@ -100,8 +100,6 @@ export default function GuestRelations() {
     { key: 'special', icon: 'sparkle', name: 'Demandes spéciales', text: 'Tables, célébrations, attentions particulières et demandes des invités.' },
     { key: 'live', icon: 'moon', name: 'Pendant la nuit', text: 'Arrivées, placement et suivi de chaque invité en temps réel.' },
     { key: 'orders', icon: 'glass', name: 'Commandes', text: 'Commandes des invités et suivi du service pendant la nuit.' },
-    { key: 'guests', icon: 'people', name: 'Invités', text: 'Fiches invités, préférences et historique avec la Maison.' },
-    { key: 'nights', icon: 'calendar', name: 'Nuits', text: 'Programmation, capacités et listes de chaque nuit.' },
   ]
 
   const hits = (n: string): Hit[] => rows.filter(r => [r.first_name, r.last_name, r.email].join(' ').toLowerCase().includes(n)).slice(0, 5)
