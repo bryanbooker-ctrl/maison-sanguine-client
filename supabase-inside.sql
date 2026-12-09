@@ -34,6 +34,9 @@ alter table public.inside_likes enable row level security;
 alter table public.inside_staff add column if not exists password_changed_at timestamptz;
 alter table public.inside_staff add column if not exists must_change boolean not null default true;
 
+alter table public.inside_staff add column if not exists job_title text;
+alter table public.inside_staff add column if not exists entity text;
+
 create table if not exists public.inside_password_history (
   id uuid primary key default gen_random_uuid(),
   email text not null,

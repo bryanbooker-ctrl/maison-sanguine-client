@@ -6,7 +6,7 @@ import { ESSENTIALS, NEWS, ROLES, WORKSPACE } from './data'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
 
-export type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null; mustChange?: boolean; expiresAt?: string | null }
+export type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null; mustChange?: boolean; expiresAt?: string | null; title?: string | null; entity?: string }
 export type View = 'home' | 'news' | 'apps' | 'tool'
 export type RailItem = { id: string; icon: string; label: string; on: boolean; run: () => void }
 export type Hit = { key: string; label: string; sub: string; href?: string; run?: () => void }
@@ -186,7 +186,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
   const n = q.trim()
   const results = found
 
-  const role = me?.roles.includes('direction') ? 'Direction' : me?.roles[0] ? ROLES[me.roles[0]] || 'Équipe' : 'Équipe'
+  const role = me?.title || (me?.roles.includes('direction') ? 'Direction' : me?.roles[0] ? ROLES[me.roles[0]] || 'Équipe' : 'Équipe')
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
   const [wxIcon, wxLabel] = wx ? sky(wx.symbol) : ['cloud', 'Météo']
   const on = view === 'tool' ? 'apps' : view
@@ -257,7 +257,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
                   {menu === 'account' && (
                     <div className="ms-in__menu ms-in__drop">
                       <b className="ms-in__dname">{me.name || me.first}</b>
-                      <span className="ms-in__dsub">{role} · Maison Sanguine</span>
+                      <span className="ms-in__dsub">{role} · {me.entity || 'Maison Sanguine'}</span>
                       <span className="ms-in__dsub">{me.email}</span>
                       <button type="button" className="ms-in__dout" onClick={signOut}><Icon name="out" />Se déconnecter</button>
                     </div>
