@@ -274,10 +274,10 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-gr__stats .is-alert b{color:#ffc2bb}
 .ms-gr__deny--board{grid-column:1/-1;grid-row:1/-1;align-self:center;justify-self:center;max-width:520px}
 
-.ms-lg__stage{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.ms-lg__stage{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
 .ms-lg__card{width:min(460px,100%);padding:44px 40px 36px;border-radius:32px;background:var(--tile);box-shadow:var(--edge),0 40px 100px rgba(0,0,0,.35);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);text-align:center;animation:msInFade .9s var(--e) both}
 .ms-lg__kick{display:block;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-.ms-lg__title{margin:14px 0 12px;font-family:var(--ms-font);font-weight:300;font-size:36px;line-height:1.05;letter-spacing:-.03em}
+.ms-lg__title{margin:0 0 12px;font-family:var(--ms-font);font-weight:300;font-size:36px;line-height:1.05;letter-spacing:-.03em}
 .ms-lg__text{margin:0 auto 28px;max-width:340px;font-size:14px;font-weight:300;line-height:1.55;color:var(--mute)}
 .ms-lg__form{display:flex;flex-direction:column;gap:14px;text-align:left}
 .ms-lg__field>span{display:block;margin:0 0 8px 4px;font-size:12px;color:rgba(255,255,255,.7)}
@@ -298,7 +298,7 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
 .ms-lg__btn:hover{transform:scale(1.02)}
 .ms-lg__btn:disabled{opacity:.55;cursor:default;transform:none}
 .ms-lg__note{margin:22px 0 0;font-size:12px;line-height:1.5;color:var(--mute)}
-@media (max-height:780px){.ms-lg__stage{padding:24px 20px}.ms-lg__card{padding:30px 36px 26px}.ms-lg__title{margin:10px 0 8px;font-size:30px}.ms-lg__text{margin-bottom:20px}.ms-lg__form{gap:10px}.ms-lg__field>span{margin-bottom:6px}.ms-lg__field input,.ms-lg__btn{height:44px}.ms-lg__rules{gap:4px;padding:10px 14px}.ms-lg__note{margin-top:16px}}
+@media (max-height:780px){.ms-lg__stage{padding:24px 20px}.ms-lg__card{padding:30px 36px 26px}.ms-lg__title{margin:0 0 8px;font-size:30px}.ms-lg__text{margin-bottom:20px}.ms-lg__form{gap:10px}.ms-lg__field>span{margin-bottom:6px}.ms-lg__field input,.ms-lg__btn{height:44px}.ms-lg__rules{gap:4px;padding:10px 14px}.ms-lg__note{margin-top:16px}}
 @media (max-width:600px){.ms-lg__card{padding:34px 22px 28px;border-radius:26px}.ms-lg__title{font-size:30px}}
 
 @media (max-width:1280px){

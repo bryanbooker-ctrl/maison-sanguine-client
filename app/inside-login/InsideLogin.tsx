@@ -90,7 +90,6 @@ export default function InsideLogin() {
     <main className="ms-in ms-lg">
       <div className="ms-lg__stage">
         <section className="ms-lg__card" key={step}>
-          <span className="ms-lg__kick">Maison Sanguine</span>
 
           {step === 'login' && <>
             <h1 className="ms-lg__title">Inside</h1>
