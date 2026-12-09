@@ -25,6 +25,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const path = await getPublicPath()
   const site = (await headers()).get('x-ms-site') || (path === '/studio' || path.startsWith('/studio/') ? 'studio' : path === '/about/initiative' || path.startsWith('/about/initiative/') ? 'initiative' : '')
   const chromeData = site === 'studio' ? MS_DATA.replace(/"logo(Mobile)?": "[^"]*"/g, '"logo$1": "/studio/ms-studio-logo.png"') : site === 'initiative' ? MS_DATA.replace(/"logo(Mobile)?": "[^"]*"/g, '"logo$1": "/brand/ims-logo.png"') : MS_DATA
+  const hdrs = await headers()
+  const inside = (hdrs.get('host') || '').startsWith('inside.') || /^\/(inside|inside-login)(\/|$)/.test(path)
   const lang = langOf(locale)
   const ui = TRANSLATED.includes(lang) ? lang : 'en'
   const account = ui !== 'en' && (/^\/(dashboard|auth|request)(\/|$)/.test(path) || /^\/(studio\/|masterclasses\/)?book\/?$/.test(path))
@@ -44,7 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={htmlLang(ui)} data-ms-loc={locale} data-ms-site={site || undefined} suppressHydrationWarning>
       <head>
-        <style dangerouslySetInnerHTML={{ __html: 'html:not(.ms-cover-off){background:#000}html:not(.ms-cover-off) body{visibility:hidden}' }} />
+        <style dangerouslySetInnerHTML={{ __html: 'html:not(.ms-cover-off){background:#000}html:not(.ms-cover-off) body{visibility:hidden}' + (inside ? '#ms-loader{display:none!important}' : '') }} />
         <script dangerouslySetInnerHTML={{ __html: "setTimeout(function(){document.documentElement.classList.add('ms-cover-off')},4000)" }} />
         <link rel="preconnect" href="https://images.squarespace-cdn.com" crossOrigin="" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
