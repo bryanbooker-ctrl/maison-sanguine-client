@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ESSENTIALS, NEWS, ROLES, WORKSPACE } from './data'
+import { loadPeople, fullName, type Person } from './People'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
 
@@ -91,7 +92,7 @@ export type Page = { view: View; rail?: RailItem[]; onNav?: (v: Exclude<View, 't
 type Ctx = { me: Me; setPage: (p: Page) => void; href: (p: string) => string; open: (p: string) => void }
 const InsideCtx = createContext<Ctx | null>(null)
 
-const INSIDE_ROUTES = ['/guest-relations']
+const INSIDE_ROUTES = ['/guest-relations', '/collaborateurs']
 export const insideHref = (p: string) => {
   if (typeof window === 'undefined' || window.location.hostname.startsWith('inside.')) return p
   if (p === '/login' || p.startsWith('/login?')) return '/inside-login' + p.slice(6)
@@ -113,6 +114,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
   const [state, setState] = useState<'loading' | 'ok' | 'forbidden'>('loading')
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState('')
+  const [crew, setCrew] = useState<Person[]>([])
   const [wx, setWx] = useState<Weather | null>(null)
   const pageRef = useRef<Page>({ view: 'home' })
   const [meta, setMeta] = useState<{ sig: string; view: View; rail?: Omit<RailItem, 'run'>[] }>({ sig: '', view: 'home' })
@@ -130,6 +132,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (state !== 'ok') return
+    loadPeople().then(d => setCrew(d.people))
     const load = (lat: number, lon: number) => fetch(`/api/inside/weather?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`)
       .then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.temp === 'number') setWx(d) }).catch(() => {})
     const paris = () => load(48.86, 2.35)
@@ -176,6 +179,8 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
     const n = value.trim().toLowerCase()
     const hits = pageRef.current.hits
     setFound(n ? [
+    ...crew.filter(p => (fullName(p) + ' ' + p.title + ' ' + p.entity + ' ' + p.email).toLowerCase().includes(n)).slice(0, 4)
+      .map(p => ({ key: 'c' + p.email, label: fullName(p) || p.email, sub: (p.title || 'Poste non renseigné') + ' · ' + p.entity, ...(me && (me.roles.includes('direction') || me.roles.includes('it')) ? { run: () => open('/collaborateurs#' + p.email) } : { href: 'mailto:' + p.email }) })),
     ...[...ESSENTIALS, ...mineOf(me)].filter(a => (a.name + ' ' + a.text).toLowerCase().includes(n))
       .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', run: a.href ? () => open(a.href as string) : undefined })),
     ...NEWS.filter(x => (x.title + ' ' + x.body + ' ' + x.kicker).toLowerCase().includes(n))

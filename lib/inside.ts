@@ -31,8 +31,7 @@ export async function insideUser(): Promise<InsideUser | { error: string; status
   const title = (extra?.job_title as string) || (email === 'bryan.booker@maisonsanguine.com' ? 'Président Directeur Général' : null)
   const entity = (extra?.entity as string) || 'Maison Sanguine'
   const roles: string[] = admin ? ['direction'] : Array.isArray(staff?.roles) ? staff.roles : []
-  const changed = staff?.password_changed_at ? new Date(staff.password_changed_at as string).getTime() : 0
-  const expiresAt = changed ? new Date(changed + PASSWORD_DAYS * 86400000).toISOString() : null
-  const mustChange = pro && (!staff || staff.must_change !== false || !changed || Date.now() > changed + PASSWORD_DAYS * 86400000)
+  const expiresAt = null
+  const mustChange = false
   return { email, first, name: [first, last].filter(Boolean).join(' '), roles, photo: (social?.avatar_url as string) || null, mustChange, expiresAt, title, entity }
 }

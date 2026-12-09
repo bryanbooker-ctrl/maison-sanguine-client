@@ -6,6 +6,7 @@ export const ROLES: Record<string, string> = {
   guest_relations: 'Guest Relations',
   finance: 'Finance',
   hr: 'Ressources humaines',
+  it: 'Service informatique',
   security: 'Sécurité',
   hosting: 'Accueil',
   service: 'Service',
@@ -17,7 +18,6 @@ export const ESSENTIALS: InsideApp[] = [
   { id: 'expenses', name: 'Notes de frais', text: 'Déclarer et suivre vos frais', icon: 'receipt' },
   { id: 'leave', name: 'Congés', text: 'Absences et demandes de congés', icon: 'calendar' },
   { id: 'pay', name: 'Paie', text: 'Vos bulletins de salaire', icon: 'wallet' },
-  { id: 'people', name: 'Annuaire', text: "Les équipes de la Maison", icon: 'people' },
   { id: 'it', name: 'Support', text: 'Matériel informatique et technique', icon: 'tool' },
 ]
 
@@ -26,6 +26,7 @@ export const WORKSPACE: InsideApp[] = [
   { id: 'finance', name: 'Finance', text: 'Chiffres et paiements', icon: 'chart', roles: ['direction', 'finance'] },
   { id: 'academy', name: 'Academy', text: 'Formations par poste', icon: 'academy', roles: ['direction', 'guest_relations', 'security', 'hosting', 'service'] },
   { id: 'orders', name: 'Orders', text: 'Passer et suivre les commandes', icon: 'box', roles: ['direction', 'finance', 'service', 'technical'] },
+  { id: 'staff', name: 'Collaborateurs', text: "Créer et gérer les accès à Inside", icon: 'people', href: '/collaborateurs', roles: ['direction', 'it'] },
   { id: 'talent', name: 'Talent', text: 'Candidatures reçues', icon: 'talent', href: '/admin/applications', roles: ['direction', 'hr'] },
 ]
 

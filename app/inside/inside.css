@@ -343,3 +343,43 @@ a.ms-in__tile:hover{background:var(--tile2);transform:translate3d(0,-3px,0)}
   .ms-in__hero{min-height:420px;padding:22px 20px;border-radius:22px}
   .ms-in__tl{padding:0}
 }
+
+.ms-in__who{position:relative;flex:none;display:block}
+.ms-in__whobtn{display:block;padding:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;transition:transform .4s var(--e)}
+.ms-in__whobtn:hover{transform:scale(1.05)}
+.ms-in__card{position:absolute;z-index:30;top:48px;left:0;display:flex;flex-direction:column;gap:4px;min-width:250px;padding:16px 18px;border-radius:18px;background:#1c1c1e;box-shadow:var(--edge),0 20px 50px rgba(0,0,0,.45);animation:msInFade .35s var(--e) both}
+.ms-in__card b{font-size:15px;font-weight:500}
+.ms-in__card span{font-size:12.5px;line-height:1.45;color:var(--mute)}
+.ms-in__card a{font-size:12.5px;color:var(--mute);text-decoration:none;word-break:break-all}
+.ms-in__card a:hover{color:#fff}
+.ms-dir__find{position:relative;display:flex;align-items:center;margin:0 0 22px}
+.ms-dir__find svg{position:absolute;left:18px;width:17px;height:17px;color:var(--mute);pointer-events:none}
+.ms-dir__find input{width:100%;height:50px;padding:0 20px 0 46px;border:1px solid #2c2c2e;border-radius:999px;background:#1d1d1f;color:#fff;font:inherit;font-size:14px;font-weight:300;outline:none;transition:border-color .3s ease}
+.ms-dir__find input:focus{border-color:#48484a}
+.ms-dir__find input::placeholder{color:var(--mute)}
+.ms-dir__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ms-dir__card{display:flex;align-items:flex-start;gap:16px;padding:20px;border-radius:24px;background:var(--tile);box-shadow:var(--edge);animation:msInUp .8s var(--e) both}
+.ms-dir__who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.ms-dir__who b{font-size:16px;font-weight:500}
+.ms-dir__who span{font-size:13px;font-weight:300;line-height:1.45;color:var(--mute)}
+.ms-dir__who a{font-size:12.5px;color:var(--mute);text-decoration:none;word-break:break-all}
+.ms-dir__who a:hover{color:#fff}
+.ms-dir__link{margin:8px 0 0;padding:0;border:0;background:none;color:#fff;font:inherit;font-size:12.5px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px;cursor:pointer}
+.ms-dir__edit{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.ms-dir__edit input,.ms-dir__form input{width:100%;height:44px;padding:0 16px;border:1px solid #2c2c2e;border-radius:14px;background:#1d1d1f;color:#fff;font:inherit;font-size:14px;font-weight:300;outline:none}
+.ms-dir__edit input:focus,.ms-dir__form input:focus{border-color:#48484a}
+.ms-dir__add{margin:0 0 24px;padding:24px;border-radius:24px;background:var(--tile);box-shadow:var(--edge);animation:msInFade .6s var(--e) both}
+.ms-dir__form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.ms-dir__form label,.ms-dir__roles{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ms-dir__form label>span,.ms-dir__roles>span{font-size:12px;color:var(--mute)}
+.ms-dir__form .is-wide{grid-column:1/-1}
+.ms-dir__roles>div{display:flex;flex-wrap:wrap;gap:8px}
+.ms-dir__roles button{height:36px;padding:0 16px;border:1px solid #2c2c2e;border-radius:999px;background:#1d1d1f;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;transition:background .3s ease,color .3s ease}
+.ms-dir__roles button.is-on{background:#fff;border-color:#fff;color:#111}
+.ms-dir__acts{display:flex;flex-wrap:wrap;gap:10px}
+.ms-dir__done{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ms-dir__done b{font-size:16px;font-weight:500}
+.ms-dir__done span,.ms-dir__done p{margin:0;font-size:13px;font-weight:300;line-height:1.5;color:var(--mute)}
+.ms-dir__done p{margin:10px 0 0}
+.ms-dir__msg{width:100%;margin:14px 0;padding:16px 18px;border-radius:16px;background:#101011;color:rgba(255,255,255,.85);font:inherit;font-size:13px;font-weight:300;line-height:1.6;white-space:pre-wrap;user-select:all}
+@media (max-width:1024px){.ms-dir__grid,.ms-dir__form{grid-template-columns:minmax(0,1fr)}}

@@ -140,6 +140,7 @@ export async function middleware(request: NextRequest) {
     if (path === '/login') return go('/inside-login')
     if (path === '/inside-login' || path === '/auth/login' || path === '/auth/signup') return to('/login')
     if (path === '/guest-relations' || path.startsWith('/guest-relations/')) return go('/inside' + path)
+    if (path === '/collaborateurs' || path.startsWith('/collaborateurs/')) return go('/inside' + path)
   }
 
   if (/^(www\.)?maisonsanguine\.com$/.test(host) && path === '/inside') return to('/', 'https://inside.maisonsanguine.com')

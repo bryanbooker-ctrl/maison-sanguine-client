@@ -1,5 +1,6 @@
 'use client'
 
+import { Who } from './People'
 import { useEffect, useMemo, useState } from 'react'
 import { ESSENTIALS, NEWS, type InsideApp } from './data'
 import Link from 'next/link'
@@ -165,7 +166,7 @@ export default function Inside() {
 
                 {feed.length ? feed.map(p => (
                   <article key={p.id} className="ms-in__post" id={'post-' + p.id}>
-                    <span className="ms-in__av">{initial(p.author)}</span>
+                    <Who email={p.email} name={p.author}><span className="ms-in__av">{initial(p.author)}</span></Who>
                     <div className="ms-in__pbody">
                       <div className="ms-in__phead">
                         <b>{p.author}</b>

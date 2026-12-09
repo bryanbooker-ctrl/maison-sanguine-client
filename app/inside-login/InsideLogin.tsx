@@ -44,6 +44,26 @@ export default function InsideLogin() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
+  const [classic, setClassic] = useState(false)
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const t = window.requestAnimationFrame(() => {
+      if (q.get('acces') === 'mdp') setClassic(true)
+      if (q.has('erreur')) setError("La connexion avec Microsoft n'a pas abouti. Merci de réessayer.")
+    })
+    return () => window.cancelAnimationFrame(t)
+  }, [])
+
+  const microsoft = async () => {
+    if (busy) return
+    setBusy(true); setError('')
+    const { error: bad } = await createClient().auth.signInWithOAuth({
+      provider: 'azure',
+      options: { scopes: 'email openid profile', redirectTo: `${window.location.origin}/auth/callback?next=/`, queryParams: { prompt: 'select_account' } },
+    })
+    if (bad) { setBusy(false); setError("La connexion avec Microsoft n'a pas pu démarrer. Merci de réessayer.") }
+  }
 
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has('renouveler')) return
@@ -93,12 +113,19 @@ export default function InsideLogin() {
 
           {step === 'login' && <>
             <h1 className="ms-lg__title">Inside</h1>
-            <form onSubmit={login} className="ms-lg__form">
-              <Field label="Adresse e-mail" type="email" auto="username" value={email} onChange={v => { setEmail(v); setError('') }} />
-              <Field label="Mot de passe" type="password" auto="current-password" value={password} onChange={v => { setPassword(v); setError('') }} show={show === 'p'} onShow={() => toggle('p')} />
-              {error && <p className="ms-lg__err" role="alert">{error}</p>}
-              <button type="submit" className="ms-lg__btn" disabled={busy}>{busy ? 'Connexion' : 'Se connecter'}</button>
-            </form>
+            <p className="ms-lg__text">Connectez-vous avec votre compte professionnel Maison Sanguine.</p>
+            <div className="ms-lg__form">
+              {error && !classic && <p className="ms-lg__err" role="alert">{error}</p>}
+              <button type="button" className="ms-lg__btn" disabled={busy} onClick={microsoft}>{busy ? 'Connexion' : 'Se connecter avec Microsoft'}</button>
+            </div>
+            {classic && (
+              <form onSubmit={login} className="ms-lg__form">
+                <Field label="Adresse e-mail" type="email" auto="username" value={email} onChange={v => { setEmail(v); setError('') }} />
+                <Field label="Mot de passe" type="password" auto="current-password" value={password} onChange={v => { setPassword(v); setError('') }} show={show === 'p'} onShow={() => toggle('p')} />
+                {error && <p className="ms-lg__err" role="alert">{error}</p>}
+                <button type="submit" className="ms-lg__btn" disabled={busy}>{busy ? 'Connexion' : 'Se connecter'}</button>
+              </form>
+            )}
           </>}
 
           {step === 'change' && <>

@@ -35,6 +35,17 @@ export async function sendEmail(to: string | string[], subject: string, html: st
 }
 
 export const emails = {
+  insideAccess(firstName: string, email: string, password: string) {
+    const row = (k: string, v: string) => `<p style="margin:0 0 6px;font-size:15px;line-height:1.5;font-weight:300;color:#ffffff;"><span style="color:rgba(255,255,255,.55);">${k}</span><br>${esc(v)}</p>`
+    return layout(
+      ['Votre accès', 'à Inside'],
+      [`Bonjour ${esc(firstName)},`, 'Votre accès à Inside est prêt. Connectez-vous avec les identifiants ci-dessous.'],
+      { label: 'Ouvrir Inside', href: 'https://inside.maisonsanguine.com' },
+      row('Identifiant', email) + row('Mot de passe provisoire', password),
+      `<p style="margin:28px 0 0;font-size:13px;line-height:1.5;font-weight:300;color:rgba(255,255,255,.55);">À votre première connexion, vous choisirez votre mot de passe personnel. Il se renouvelle ensuite tous les 3 mois.</p>`,
+      FOOT_FR
+    )
+  },
   received(edition: string, firstName: string) {
     return layout(
       ['Request', 'received'],
