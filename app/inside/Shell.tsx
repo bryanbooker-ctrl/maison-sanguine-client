@@ -6,7 +6,7 @@ import { ESSENTIALS, NEWS, ROLES, WORKSPACE } from './data'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
 
-export type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null }
+export type Me = { first: string; name: string; email: string; roles: string[]; photo?: string | null; mustChange?: boolean; expiresAt?: string | null }
 export type View = 'home' | 'news' | 'apps' | 'tool'
 export type RailItem = { id: string; icon: string; label: string; on: boolean; run: () => void }
 export type Hit = { key: string; label: string; sub: string; href?: string; run?: () => void }
@@ -37,6 +37,9 @@ const ICONS: Record<string, React.ReactNode> = {
   arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
   sparkle: <><path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z" /><path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z" /></>,
   glass: <><path d="M5 4.5h14l-7 8.5z" /><path d="M12 13v6.5M8.5 19.5h7M7.5 7.5h9" /></>,
+  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
+  eyeoff: <><path d="M4 4l16 16" /><path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.6 7.4A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.2-1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
+  check: <><path d="m5 12.5 4.5 4.5L19 7.5" /></>,
   chevron: <><path d="m6.5 9.5 5.5 5.5 5.5-5.5" /></>,
   sun: <><circle cx="12" cy="12" r="3.8" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
   moon: <><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z" /></>,
@@ -91,6 +94,7 @@ const InsideCtx = createContext<Ctx | null>(null)
 const INSIDE_ROUTES = ['/guest-relations']
 export const insideHref = (p: string) => {
   if (typeof window === 'undefined' || window.location.hostname.startsWith('inside.')) return p
+  if (p === '/login' || p.startsWith('/login?')) return '/inside-login' + p.slice(6)
   if (p === '/' || p.startsWith('/#')) return '/inside' + p.slice(1)
   return INSIDE_ROUTES.some(r => p === r || p.startsWith(r + '/') || p.startsWith(r + '#')) ? '/inside' + p : p
 }
@@ -116,9 +120,11 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     fetch('/api/inside/me', { cache: 'no-store' }).then(async r => {
-      if (r.status === 401) { window.location.assign('/auth/login?next=' + encodeURIComponent(window.location.pathname)); return }
+      if (r.status === 401) { window.location.assign(insideHref('/login')); return }
       if (!r.ok) { setState('forbidden'); return }
-      setMe(await r.json()); setState('ok')
+      const m = await r.json()
+      if (m.mustChange) { window.location.assign(insideHref('/login?renouveler=1')); return }
+      setMe(m); setState('ok')
     }).catch(() => setState('forbidden'))
   }, [])
 
@@ -150,7 +156,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
 
   const signOut = async () => {
     await createClient().auth.signOut()
-    window.location.assign('/auth/login?next=/')
+    window.location.assign(insideHref('/login'))
   }
 
   const view = meta.view

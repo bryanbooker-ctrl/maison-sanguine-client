@@ -137,6 +137,8 @@ export async function middleware(request: NextRequest) {
     if (path === '/inside') return to('/')
     if (path.startsWith('/inside/')) return to(path.slice(7))
     if (path === '/admin') return to('/guest-relations')
+    if (path === '/login') return go('/inside-login')
+    if (path === '/inside-login' || path === '/auth/login' || path === '/auth/signup') return to('/login')
     if (path === '/guest-relations' || path.startsWith('/guest-relations/')) return go('/inside' + path)
   }
 

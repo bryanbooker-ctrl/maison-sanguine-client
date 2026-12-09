@@ -29,3 +29,16 @@ create table if not exists public.inside_likes (
   primary key (post_id, email)
 );
 alter table public.inside_likes enable row level security;
+
+-- Mots de passe Inside : renouvellement tous les 3 mois, sans réutilisation.
+alter table public.inside_staff add column if not exists password_changed_at timestamptz;
+alter table public.inside_staff add column if not exists must_change boolean not null default true;
+
+create table if not exists public.inside_password_history (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  hash text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists inside_password_history_email_idx on public.inside_password_history (email);
+alter table public.inside_password_history enable row level security;
