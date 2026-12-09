@@ -113,7 +113,7 @@ export default function InsideLogin() {
         <section className="ms-lg__card" key={step}>
 
           {step === 'login' && <>
-            <h1 className="ms-lg__logo"><Image src="/inside/ms-seal.png" alt="Maison Sanguine" width={96} height={96} priority /></h1>
+            <h1 className="ms-lg__logo"><Image src="/inside/ms-seal.png" alt="Maison Sanguine" width={56} height={56} priority /></h1>
             <p className="ms-lg__text">Connectez-vous avec votre compte professionnel Maison Sanguine.</p>
             <div className="ms-lg__form">
               {error && !classic && <p className="ms-lg__err" role="alert">{error}</p>}
