@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { Icon, insideHref } from '../inside/Shell'
@@ -112,7 +113,7 @@ export default function InsideLogin() {
         <section className="ms-lg__card" key={step}>
 
           {step === 'login' && <>
-            <h1 className="ms-lg__title">Inside</h1>
+            <h1 className="ms-lg__logo"><Image src="/inside/ms-seal.png" alt="Maison Sanguine" width={96} height={96} priority /></h1>
             <p className="ms-lg__text">Connectez-vous avec votre compte professionnel Maison Sanguine.</p>
             <div className="ms-lg__form">
               {error && !classic && <p className="ms-lg__err" role="alert">{error}</p>}
