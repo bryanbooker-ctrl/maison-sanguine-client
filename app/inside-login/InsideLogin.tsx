@@ -99,7 +99,6 @@ export default function InsideLogin() {
               {error && <p className="ms-lg__err" role="alert">{error}</p>}
               <button type="submit" className="ms-lg__btn" disabled={busy}>{busy ? 'Connexion' : 'Se connecter'}</button>
             </form>
-            <p className="ms-lg__note">Identifiants perdus ? Contactez la Direction ou le support informatique.</p>
           </>}
 
           {step === 'change' && <>
