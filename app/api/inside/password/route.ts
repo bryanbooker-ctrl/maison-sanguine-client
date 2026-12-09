@@ -45,8 +45,10 @@ export async function POST(request: Request) {
   await service.from('inside_password_history').insert([...(known ? [] : [{ email, hash: hash(current) }]), { email, hash: hash(next) }])
   const now = new Date().toISOString()
   const { data: staff } = await service.from('inside_staff').select('email').eq('email', email).maybeSingle()
-  if (staff) await service.from('inside_staff').update({ password_changed_at: now, must_change: false }).eq('email', email)
-  else await service.from('inside_staff').insert({ email, password_changed_at: now, must_change: false })
+  const { error: saved } = staff
+    ? await service.from('inside_staff').update({ password_changed_at: now, must_change: false }).eq('email', email)
+    : await service.from('inside_staff').insert({ email, password_changed_at: now, must_change: false })
+  if (saved) return NextResponse.json({ error: 'storage', detail: saved.message }, { status: 500 })
 
   return NextResponse.json({ ok: true })
 }
