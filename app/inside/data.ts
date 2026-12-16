@@ -1,5 +1,4 @@
 export type InsideApp = { id: string; name: string; text: string; icon: string; href?: string; roles?: string[] }
-export type InsideNews = { id: string; kicker: string; title: string; text: string; tags: string[]; date: string; at: string; body: string; image?: string; href?: string }
 
 export const ROLES: Record<string, string> = {
   direction: 'Direction',
@@ -13,25 +12,23 @@ export const ROLES: Record<string, string> = {
   technical: 'Technique',
 }
 
-export const ESSENTIALS: InsideApp[] = [
-  { id: 'hr', name: 'RH', text: 'Contrat, documents et informations personnelles', icon: 'user' },
-  { id: 'expenses', name: 'Notes de frais', text: 'Déclarer et suivre vos frais', icon: 'receipt' },
-  { id: 'leave', name: 'Congés', text: 'Absences et demandes de congés', icon: 'calendar' },
-  { id: 'pay', name: 'Paie', text: 'Vos bulletins de salaire', icon: 'wallet' },
-  { id: 'it', name: 'Support', text: 'Matériel informatique et technique', icon: 'tool' },
-]
-
-export const WORKSPACE: InsideApp[] = [
-  { id: 'guests', name: 'Guest Relations', text: "Demandes d'accès et invités", icon: 'guests', href: '/guest-relations', roles: ['direction', 'guest_relations'] },
-  { id: 'finance', name: 'Finance', text: 'Chiffres et paiements', icon: 'chart', roles: ['direction', 'finance'] },
-  { id: 'academy', name: 'Academy', text: 'Formations par poste', icon: 'academy', roles: ['direction', 'guest_relations', 'security', 'hosting', 'service'] },
-  { id: 'orders', name: 'Orders', text: 'Passer et suivre les commandes', icon: 'box', roles: ['direction', 'finance', 'service', 'technical'] },
-  { id: 'staff', name: 'Collaborateurs', text: "Créer et gérer les accès à Inside", icon: 'people', href: '/collaborateurs', roles: ['direction', 'it'] },
-  { id: 'talent', name: 'Talent', text: 'Candidatures reçues', icon: 'talent', href: '/admin/applications', roles: ['direction', 'hr'] },
-]
-
-export const NEWS: InsideNews[] = [
-  { id: 'season', at: '2026-12-08T09:00:00Z', kicker: 'La Maison', tags: ['The Season'], date: '8 déc.', title: 'The Season 2027', body: "La programmation de la Saison 2027 est officielle. Merci à toutes les équipes pour le travail accompli.", text: 'Aspen, New York, Saint-Tropez et Rio de Janeiro.', image: '/inside/news-season.jpg' },
-  { id: 'aspen', at: '2026-12-05T09:00:00Z', kicker: 'Prochaine nuit', tags: ['Winter Edition'], date: '5 déc.', title: 'Aspen, Colorado', body: 'Les préparatifs de la Winter Edition commencent. Les plannings de chaque équipe seront partagés très prochainement.', text: 'Samedi 20 février 2027.', image: '/inside/news-aspen.jpg' },
-  { id: 'inside', at: '2026-12-01T09:00:00Z', kicker: 'Inside', tags: ['Nouveau'], date: '1 déc.', title: 'Bienvenue sur Inside', body: "Inside réunit l'actualité de la Maison et tous vos outils au même endroit. Partagez ici les nouvelles de vos équipes.", text: 'Votre espace interne.', image: '/inside/news-inside.jpg' },
+export const APPS: InsideApp[] = [
+  { id: 'guest-relations', name: 'Guest Relations', text: 'Invités, demandes et accès', icon: 'guests', href: '/guest-relations', roles: ['direction', 'guest_relations'] },
+  { id: 'floor-operations', name: 'Floor Operations', text: 'Salle et service en direct', icon: 'people', roles: ['direction', 'hosting', 'service'] },
+  { id: 'bar-operations', name: 'Bar Operations', text: 'Bars, stocks et service', icon: 'glass', roles: ['direction', 'service'] },
+  { id: 'transport-valet', name: 'Transport & Valet', text: 'Transferts et voiturier', icon: 'car', roles: ['direction', 'hosting'] },
+  { id: 'venue-services', name: 'Venue Services', text: 'Lieu, vestiaire et accueil', icon: 'home', roles: ['direction', 'hosting', 'technical'] },
+  { id: 'access-control', name: 'Access Control', text: "Contrôle des accès à l'entrée", icon: 'key', roles: ['direction', 'security'] },
+  { id: 'security-operations', name: 'Security Operations', text: 'Surveillance et incidents', icon: 'shield', roles: ['direction', 'security'] },
+  { id: 'health-safety', name: 'Health & Safety', text: 'Sécurité des personnes et du lieu', icon: 'pulse', roles: ['direction', 'security'] },
+  { id: 'medical-operations', name: 'Medical Operations', text: 'Coordination des secours', icon: 'cross', roles: ['direction', 'security'] },
+  { id: 'production-operations', name: 'Production Operations', text: 'Planning et déroulé de la nuit', icon: 'box', roles: ['direction', 'technical'] },
+  { id: 'technical-operations', name: 'Technical Operations', text: 'Son, lumière et scénographie', icon: 'tool', roles: ['direction', 'technical'] },
+  { id: 'artist-relations', name: 'Artist Relations', text: 'Accueil et suivi des artistes', icon: 'mic', roles: ['direction', 'technical'] },
+  { id: 'content-operations', name: 'Content Operations', text: 'Images, vidéos et contenus', icon: 'film', roles: ['direction', 'technical'] },
+  { id: 'live-operations', name: 'Live Operations', text: 'Vue en direct de la nuit', icon: 'eye', roles: ['direction'] },
+  { id: 'payments', name: 'Payments', text: 'Encaissements sur place', icon: 'wallet', roles: ['direction', 'finance'] },
+  { id: 'my-schedule', name: 'My Schedule', text: 'Votre planning', icon: 'calendar' },
+  { id: 'my-accreditation', name: 'My Accreditation', text: 'Votre accréditation', icon: 'badge' },
+  { id: 'communications', name: 'Communications', text: 'Messages de votre équipe', icon: 'message' },
 ]

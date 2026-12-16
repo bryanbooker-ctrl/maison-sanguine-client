@@ -61,10 +61,18 @@ export default function InsideLogin() {
     setBusy(true); setError('')
     const { error: bad } = await createClient().auth.signInWithOAuth({
       provider: 'azure',
-      options: { scopes: 'email openid profile', redirectTo: `${window.location.origin}/auth/callback?next=/`, queryParams: { prompt: 'select_account' } },
+      options: { scopes: 'email openid profile', redirectTo: `${window.location.origin}/auth/callback?next=/` },
     })
     if (bad) { setBusy(false); setError("La connexion avec Microsoft n'a pas pu démarrer. Merci de réessayer.") }
   }
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (['acces', 'erreur', 'deconnecte', 'renouveler'].some(k => q.has(k))) return
+    const t = window.requestAnimationFrame(() => { microsoft() })
+    return () => window.cancelAnimationFrame(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has('renouveler')) return

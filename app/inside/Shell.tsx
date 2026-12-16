@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ESSENTIALS, NEWS, ROLES, WORKSPACE } from './data'
+import { APPS, ROLES } from './data'
 import { loadPeople, fullName, type Person } from './People'
 import { createClient } from '@/lib/supabase'
 import './inside.css'
@@ -25,6 +25,15 @@ const ICONS: Record<string, React.ReactNode> = {
   academy: <><path d="M2.8 9.2 12 4.8l9.2 4.4-9.2 4.4z" /><path d="M6.5 11v4.6c1.4 1.4 3.3 2.1 5.5 2.1s4.1-.7 5.5-2.1V11M21.2 9.2v5" /></>,
   box: <><path d="M3.8 7.6 12 3.6l8.2 4v8.8l-8.2 4-8.2-4z" /><path d="M3.8 7.6 12 11.6l8.2-4M12 11.6v8.8" /></>,
   talent: <><rect x="3.5" y="7" width="17" height="12.5" rx="2.4" /><path d="M9 7V5.4c0-.8.6-1.4 1.4-1.4h3.2c.8 0 1.4.6 1.4 1.4V7M3.5 12.5h17" /></>,
+  car: <><path d="M4.5 15.5v-3.2l1.6-4.1a1.5 1.5 0 0 1 1.4-1h9a1.5 1.5 0 0 1 1.4 1l1.6 4.1v3.2z" /><path d="M4.5 12.3h15M7.5 15.5v2M16.5 15.5v2" /></>,
+  key: <><circle cx="8.5" cy="12" r="3.8" /><path d="M12.3 12h8.2M17.5 12v3M20.5 12v2.2" /></>,
+  shield: <><path d="M12 3.5 19 6v5.6c0 4.2-2.9 7.2-7 8.9-4.1-1.7-7-4.7-7-8.9V6z" /></>,
+  pulse: <><path d="M3 12h4l2.2-5.5 4 11 2.3-5.5H21" /></>,
+  cross: <><rect x="4" y="4" width="16" height="16" rx="3.5" /><path d="M12 8v8M8 12h8" /></>,
+  mic: <><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>,
+  film: <><rect x="3.5" y="5" width="17" height="14" rx="2.4" /><path d="M8.5 5v14M15.5 5v14M3.5 9.5h5M3.5 14.5h5M15.5 9.5h5M15.5 14.5h5" /></>,
+  badge: <><rect x="5.5" y="3.5" width="13" height="17" rx="2.4" /><circle cx="12" cy="10" r="2.4" /><path d="M8.5 16.5c.6-1.6 1.8-2.4 3.5-2.4s2.9.8 3.5 2.4" /></>,
+  message: <><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5a2 2 0 0 1-2-2z" /></>,
   home: <><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" /></>,
   news: <><rect x="3.5" y="4.5" width="17" height="15" rx="2.4" /><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5" /></>,
   grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" /></>,
@@ -83,10 +92,10 @@ function sky(symbol: string): [string, string] {
 
 export const mineOf = (me: Me | null) => {
   const roles = me?.roles || []
-  return WORKSPACE.filter(a => !a.roles || roles.includes('direction') || a.roles.some(r => roles.includes(r)))
+  return APPS.filter(a => !a.roles || roles.includes('direction') || a.roles.some(r => roles.includes(r)))
 }
 
-const NAV: [Exclude<View, 'tool'>, string, string, string][] = [['home', 'home', 'Accueil', '/'], ['news', 'news', 'Actualité', '/#actualite'], ['apps', 'grid', 'Applications', '/#applications']]
+const NAV: [Exclude<View, 'tool'>, string, string, string][] = [['home', 'home', 'Accueil', '/']]
 
 export type Page = { view: View; rail?: RailItem[]; onNav?: (v: Exclude<View, 'tool'>) => void; hits?: (q: string) => Hit[] }
 type Ctx = { me: Me; setPage: (p: Page) => void; href: (p: string) => string; open: (p: string) => void }
@@ -159,7 +168,7 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
 
   const signOut = async () => {
     await createClient().auth.signOut()
-    window.location.assign(insideHref('/login'))
+    window.location.assign(insideHref('/login?deconnecte=1'))
   }
 
   const view = meta.view
@@ -181,10 +190,8 @@ export default function InsideFrame({ children }: { children: React.ReactNode })
     setFound(n ? [
     ...crew.filter(p => (fullName(p) + ' ' + p.title + ' ' + p.entity + ' ' + p.email).toLowerCase().includes(n)).slice(0, 4)
       .map(p => ({ key: 'c' + p.email, label: fullName(p) || p.email, sub: (p.title || 'Poste non renseigné') + ' · ' + p.entity, ...(me && (me.roles.includes('direction') || me.roles.includes('it')) ? { run: () => open('/collaborateurs#' + p.email) } : { href: 'mailto:' + p.email }) })),
-    ...[...ESSENTIALS, ...mineOf(me)].filter(a => (a.name + ' ' + a.text).toLowerCase().includes(n))
+    ...mineOf(me).filter(a => (a.name + ' ' + a.text).toLowerCase().includes(n))
       .map(a => ({ key: 'a' + a.id, label: a.name, sub: a.href ? a.text : 'Bientôt disponible', run: a.href ? () => open(a.href as string) : undefined })),
-    ...NEWS.filter(x => (x.title + ' ' + x.body + ' ' + x.kicker).toLowerCase().includes(n))
-      .map(x => ({ key: 'n' + x.id, label: x.title, sub: 'Actualité', run: () => { nav('news', '/#actualite'); window.setTimeout(() => document.getElementById('news-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160) } })),
     ...(hits ? hits(n) : []),
   ].slice(0, 8) : [])
   }
