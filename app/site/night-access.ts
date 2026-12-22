@@ -84,4 +84,4 @@ export const NIGHT_ACCESS_COPY = {
 
 export const NIGHT_ACCESS_GALLERY = [1, 2, 3, 4].map(n => `/night-covers/my-ms-${n}.jpg`)
 
-export const NIGHT_HOSPITALITY_GALLERY = [1, 2, 3].map(n => `/night-covers/hospitality-${n}.jpg`)
+export const NIGHT_HOSPITALITY_GALLERY = [1].map(n => `/night-covers/hospitality-${n}.jpg`)
