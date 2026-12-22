@@ -342,9 +342,11 @@ export default function NightAccessClient(p: Props) {
         ) : (
           <div key={'g' + sel} className="ms-na__gal ms-na__fade" aria-label={cur.title} onClick={e => e.stopPropagation()}>
             <div className="ms-na__gm">
-              {list[g] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={list[g] as string} alt={cur.title} draggable={false} />
+              {list.map((src, i) =>
+                src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={src} className={'ms-na__gi' + (i === g ? ' is-on' : '')} src={src} alt={i === g ? cur.title : ''} draggable={false} />
+                ) : null
               )}
             </div>
             {list.length > 1 && (
