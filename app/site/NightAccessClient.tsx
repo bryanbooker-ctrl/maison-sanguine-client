@@ -340,8 +340,7 @@ export default function NightAccessClient(p: Props) {
             ) : null}
           </div>
         ) : (
-          <div key={'g' + sel} className="ms-na__gal ms-na__fade" onClick={e => e.stopPropagation()}>
-            <h2 className="ms-na__gt">{cur.title}</h2>
+          <div key={'g' + sel} className="ms-na__gal ms-na__fade" aria-label={cur.title} onClick={e => e.stopPropagation()}>
             <div className="ms-na__gm">
               {list[g] && (
                 // eslint-disable-next-line @next/next/no-img-element
